@@ -1,3 +1,7 @@
+# econiodatajp (development version)
+
+* Updated the maintainer email address to dev@uchidamizuki.com.
+
 # econiodatajp 0.1.3
 
 * Fixed several `region_class = "pref"` (2015) source downloads: Tochigi's URL pointed at Ibaraki's own workbook (wrong prefecture entirely), Kumamoto's URL pointed at the 2020 table instead of 2015, and Miyagi's, Kanagawa's, Shiga's, Yamaguchi's, Nagasaki's, and Nara's URLs had gone stale and 404'd.
