@@ -2,9 +2,9 @@
 target_iotable_producer_price_15_niigata <- tar_plan(
   tar_change(
     file_iotable_15_niigata_182_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.niigata.lg.jp/uploaded/attachment/482467.xlsx",
-      destfile = "_targets/user/iotable_15_niigata_182_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_15_niigata_182_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

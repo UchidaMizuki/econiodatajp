@@ -2,9 +2,9 @@
 target_iotable_producer_price_46_kagoshima <- tar_plan(
   tar_change(
     file_iotable_46_kagoshima_106_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.kagoshima.jp/ac09/tokei/bunya/keizai/renkan/documents/16211_20251003115640-1.xlsx",
-      destfile = "_targets/user/iotable_46_kagoshima_106_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_46_kagoshima_106_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

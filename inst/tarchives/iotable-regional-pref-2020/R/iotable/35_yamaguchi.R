@@ -2,9 +2,9 @@
 target_iotable_producer_price_35_yamaguchi <- tar_plan(
   tar_change(
     file_iotable_35_yamaguchi_108_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.yamaguchi.lg.jp/uploaded/attachment/236106.xlsx",
-      destfile = "_targets/user/iotable_35_yamaguchi_108_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_35_yamaguchi_108_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

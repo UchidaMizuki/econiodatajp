@@ -2,9 +2,9 @@
 target_iotable_producer_price_33_okayama <- tar_plan(
   tar_change(
     file_iotable_33_okayama_188_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.okayama.jp/uploaded/attachment/410658.xlsx",
-      destfile = "_targets/user/iotable_33_okayama_188_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_33_okayama_188_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

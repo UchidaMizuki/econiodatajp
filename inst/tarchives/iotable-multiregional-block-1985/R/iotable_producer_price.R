@@ -14,9 +14,9 @@
 target_iotable_producer_price <- tar_plan(
   tar_change(
     file_iotable_nation_45_producer_price_competitive_import_ja,
-    download_file_meti(
+    tar_download_file(
       url = "https://www.meti.go.jp/statistics/tyo/tiikiio/result/result_3/xlsx/h2rio85a.xlsx",
-      destfile = "_targets/user/iotable_nation_45_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_nation_45_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

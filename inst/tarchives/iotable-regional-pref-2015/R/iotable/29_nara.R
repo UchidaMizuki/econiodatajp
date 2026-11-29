@@ -2,9 +2,9 @@
 target_iotable_producer_price_29_nara <- tar_plan(
   tar_change(
     file_iotable_29_nara_171_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.nara.lg.jp/documents/12418/2015-171.xlsx",
-      destfile = "_targets/user/iotable_29_nara_171_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_29_nara_171_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

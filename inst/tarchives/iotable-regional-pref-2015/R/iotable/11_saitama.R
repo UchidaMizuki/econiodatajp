@@ -2,9 +2,9 @@
 target_iotable_producer_price_11_saitama <- tar_plan(
   tar_change(
     file_iotable_11_saitama_187_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.saitama.lg.jp/documents/173111/h27-seisanhyouka-187.xlsx",
-      destfile = "_targets/user/iotable_11_saitama_187_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_11_saitama_187_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

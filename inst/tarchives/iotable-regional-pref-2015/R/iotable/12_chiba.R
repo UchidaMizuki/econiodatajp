@@ -2,9 +2,9 @@
 target_iotable_producer_price_12_chiba <- tar_plan(
   tar_change(
     file_iotable_12_chiba_185_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.chiba.lg.jp/toukei/toukeidata/sangyou/h27/documents/40-h27togo185.xlsx",
-      destfile = "_targets/user/iotable_12_chiba_185_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_12_chiba_185_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

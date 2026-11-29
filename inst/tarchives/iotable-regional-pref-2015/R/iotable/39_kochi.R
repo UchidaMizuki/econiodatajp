@@ -2,9 +2,9 @@
 target_iotable_producer_price_39_kochi <- tar_plan(
   tar_change(
     file_iotable_39_kochi_107_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.kochi.lg.jp/doc/sanren27/file_contents/file_20213195154754_1.xlsx",
-      destfile = "_targets/user/iotable_39_kochi_107_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_39_kochi_107_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

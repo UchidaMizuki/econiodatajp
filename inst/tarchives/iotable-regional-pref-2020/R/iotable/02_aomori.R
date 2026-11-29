@@ -2,9 +2,9 @@
 target_iotable_producer_price_02_aomori <- tar_plan(
   tar_change(
     file_iotable_02_aomori_108_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://opendata.pref.aomori.lg.jp/dataset/2441/resource/28555/05_%E7%94%A3%E6%A5%AD%E9%80%A3%E9%96%A2%E8%A1%A8108%E9%83%A8%E9%96%80%E8%A1%A8_2020.xlsx",
-      destfile = "_targets/user/iotable_02_aomori_108_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_02_aomori_108_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

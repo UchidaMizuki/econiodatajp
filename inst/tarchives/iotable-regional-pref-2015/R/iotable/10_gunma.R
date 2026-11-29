@@ -2,9 +2,9 @@
 target_iotable_producer_price_10_gunma <- tar_plan(
   tar_change(
     file_iotable_10_gunma_107_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://toukei.pref.gunma.jp/gio/data/2015.107bumon.xls",
-      destfile = "_targets/user/iotable_10_gunma_107_producer_price_competitive_import_ja.xls"
+      file = "iotable_10_gunma_107_producer_price_competitive_import_ja.xls"
     ),
     change = "0.1.0",
     format = "file"

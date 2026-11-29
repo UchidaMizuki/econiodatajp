@@ -2,9 +2,9 @@
 target_iotable_producer_price_27_osaka <- tar_plan(
   tar_change(
     file_iotable_27_osaka_187_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.osaka.lg.jp/documents/8490/h27k_187.xlsx",
-      destfile = "_targets/user/iotable_27_osaka_187_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_27_osaka_187_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

@@ -2,9 +2,9 @@
 target_iotable_producer_price_28_hyogo <- tar_plan(
   tar_change(
     file_iotable_28_hyogo_185_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://web.pref.hyogo.lg.jp/kk11/hyogoio/documents/hyogoio2015-185bumon.xlsx",
-      destfile = "_targets/user/iotable_28_hyogo_185_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_28_hyogo_185_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

@@ -2,9 +2,9 @@
 target_iotable_producer_price_19_yamanashi <- tar_plan(
   tar_change(
     file_iotable_19_yamanashi_187_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.yamanashi.jp/toukei_2/HP/DATA/27renkan/27kihon_187bumon.xlsx",
-      destfile = "_targets/user/iotable_19_yamanashi_187_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_19_yamanashi_187_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

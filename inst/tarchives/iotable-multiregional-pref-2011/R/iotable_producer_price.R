@@ -6,9 +6,9 @@
 target_iotable_producer_price <- tar_plan(
   tar_change(
     file_iotable_nation_31_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.rieti.go.jp/jp/database/r-io2011/data/i-preio2011.xlsx",
-      destfile = "_targets/user/iotable_nation_31_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_nation_31_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

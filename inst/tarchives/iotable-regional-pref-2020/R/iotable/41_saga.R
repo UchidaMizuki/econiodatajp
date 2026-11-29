@@ -2,9 +2,9 @@
 target_iotable_producer_price_41_saga <- tar_plan(
   tar_change(
     file_iotable_41_saga_108_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.saga.lg.jp/toukei/kiji003117190/3_117190_402614_up_ug2gwnoo.xlsx",
-      destfile = "_targets/user/iotable_41_saga_108_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_41_saga_108_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.2.0",
     format = "file"

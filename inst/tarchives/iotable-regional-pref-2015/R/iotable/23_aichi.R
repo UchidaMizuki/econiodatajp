@@ -2,9 +2,9 @@
 target_iotable_producer_price_23_aichi <- tar_plan(
   tar_change(
     file_iotable_23_aichi_186_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.aichi.jp/uploaded/attachment/375804.xlsx",
-      destfile = "_targets/user/iotable_23_aichi_186_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_23_aichi_186_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

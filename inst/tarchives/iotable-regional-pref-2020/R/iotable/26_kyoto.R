@@ -2,9 +2,9 @@
 target_iotable_producer_price_26_kyoto <- tar_plan(
   tar_change(
     file_iotable_26_kyoto_106_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.kyoto.jp/tokei/cycle/sanren/documents/sanren2020_106bumon.xlsx",
-      destfile = "_targets/user/iotable_26_kyoto_106_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_26_kyoto_106_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

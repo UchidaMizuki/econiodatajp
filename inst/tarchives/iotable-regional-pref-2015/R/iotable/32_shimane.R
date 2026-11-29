@@ -2,9 +2,9 @@
 target_iotable_producer_price_32_shimane <- tar_plan(
   tar_change(
     file_iotable_32_shimane_97_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://pref.shimane-toukei.jp/upload/user/00021475-AnYR6c.xlsx",
-      destfile = "_targets/user/iotable_32_shimane_97_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_32_shimane_97_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

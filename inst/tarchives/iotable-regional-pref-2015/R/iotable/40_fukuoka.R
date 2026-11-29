@@ -2,9 +2,9 @@
 target_iotable_producer_price_40_fukuoka <- tar_plan(
   tar_change(
     file_iotable_40_fukuoka_106_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://data.bodik.jp/dataset/e9a2d1be-8bb4-4cf7-a936-dc57823dda2a/resource/209e822d-41ff-49c1-99d9-62fd43c984bc/download",
-      destfile = "_targets/user/iotable_40_fukuoka_106_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_40_fukuoka_106_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

@@ -2,9 +2,9 @@
 target_iotable_producer_price_21_gifu <- tar_plan(
   tar_change(
     file_iotable_21_gifu_187_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.gifu.lg.jp/uploaded/attachment/211274.xlsx",
-      destfile = "_targets/user/iotable_21_gifu_187_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_21_gifu_187_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

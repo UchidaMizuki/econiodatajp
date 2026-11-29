@@ -20,7 +20,7 @@ Imports:
     purrr,
     rlang,
     stringr,
-    tarchives (>= 0.2.0.9000),
+    tarchives (>= 0.3.0),
     targets,
     tibble
 Suggests:

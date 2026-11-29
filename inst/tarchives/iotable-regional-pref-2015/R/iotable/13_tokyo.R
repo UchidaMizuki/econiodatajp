@@ -2,9 +2,9 @@
 target_iotable_producer_price_13_tokyo <- tar_plan(
   tar_change(
     file_iotable_13_tokyo_182_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.toukei.metro.tokyo.lg.jp/sanren/2015/sr15ta_nai11.xls",
-      destfile = "_targets/user/iotable_13_tokyo_182_producer_price_competitive_import_ja.xls"
+      file = "iotable_13_tokyo_182_producer_price_competitive_import_ja.xls"
     ),
     change = "0.1.0",
     format = "file"

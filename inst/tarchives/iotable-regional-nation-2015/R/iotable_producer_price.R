@@ -2,9 +2,9 @@ target_iotable_producer_price <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200603&tstat=000001130583&cycle=0&year=20150&month=0
     file_iotable_nation_basic_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031839445&fileKind=0",
-      destfile = "_targets/user/iotable_nation_basic_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_nation_basic_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

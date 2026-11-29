@@ -2,9 +2,9 @@
 target_iotable_producer_price_01_hokkaido <- tar_plan(
   tar_change(
     file_iotable_01_hokkaido_105_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.hkd.mlit.go.jp/ky/ki/keikaku/splaat000001yqxt-att/splaat000001yr7c.xlsx",
-      destfile = "_targets/user/iotable_01_hokkaido_105_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_01_hokkaido_105_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

@@ -2,9 +2,9 @@ target_iotable_purchaser_price <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/stat-search/files?tclass=000001060671&cycle=0&layout=datalist
     file_iotable_nation_medium_purchaser_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000030137968&fileKind=0",
-      destfile = "_targets/user/iotable_nation_medium_purchaser_price_competitive_import_ja.xlsx"
+      file = "iotable_nation_medium_purchaser_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"
