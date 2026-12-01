@@ -48,8 +48,9 @@ io_table_available_impl <- function() {
 #' @format A tibble with one row per available table, with columns
 #' `region_type`, `region_class`, `year`, `region` (`"nation"` for every
 #' table except a `region_class = "pref"`, `region_type = "regional"`
-#' table, where it's a real per-prefecture code_name fragment, e.g.
-#' `"01_hokkaido"` -- see [io_table_get()]'s `region`; never `NA`),
+#' table or Tokyo's two-region table, where it's a real per-prefecture
+#' code_name fragment, e.g. `"01_hokkaido"` or `"13_tokyo"` -- see
+#' [io_table_get()]'s `region`; never `NA`),
 #' `sector_class`, `price_type`, `import_type`, `language`, and `name` (the
 #' archive target name, for [io_table_target()]'s `...`/
 #' `tarchives::tar_read_archive_raw()`).
