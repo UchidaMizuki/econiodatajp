@@ -37,8 +37,8 @@ vec_cast.econ_io_sector|function|e7dc5b68cebbcab4
 clean_sector_jsic|function|9873e78225548c2a
 io_table_read_cells|function|64ed6083be5b1fde
 io_table_read_data|function|fe57cfcde3cbc5f2
-io_table_read_sector_types|function|41b500d0c2c4a4ba
 io_table_reader|function|ce7aa86c8f5c0d06
+io_table_read_sector_types|function|41b500d0c2c4a4ba
 get_sector_jsic|function|0098473f3645c12e
 vec_ptype_abbr.econ_io_sector|function|d2992fa593d16b67
 tbl_format_setup.io_table_multiregional|function|cb210cd1e0aa5c7e
@@ -62,7 +62,7 @@ read_file_sector_jsic_pdf|function|a21a13a9ad0b8a07
 read_file_sector_jsic_xlsx|function|81dcacc4c97832ae
 io_table_to_blocks|function|d41868975a2dfc73
 io_paths_direct|function|662634460aa14b7b
-read_file_iotable_producer_price_13_tokyo|function|09079d8a91e33e35
+read_file_iotable_producer_price_13_tokyo|function|8d7d3eecc03eed1c
 io_add_sector|function|b0521eb12e2b54ab
 io_regional_demand|function|1602b71f29b85dc8
 io_total|function|353992fd67604eff
@@ -97,5 +97,5 @@ tidy.econ_io_table|function|c77f670983ee8f2d
 io_trophic_incoherence|function|9f5659673517a9cb
 io_trophic_level|function|c2760d9d6bc35598
 io_spectral_embedding|function|62a31cc66214fdeb
-file_iotable_13_tokyo_182_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1886122948||t20788.5665148427s|s58b|58|rds|local|vector|||0.06||
-iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|4060471613ec8543|453387e92a44dd4d|32f2dc86e272e2cf|1716591637||t20788.5665620901s|s218050b|218050|rds|local|vector|||4.04||
+file_iotable_13_tokyo_182_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1886122948||t20788.5690014649s|s58b|58|rds|local|vector|||0.06||
+iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|f30b5ca213ff27ad|453387e92a44dd4d|e2cae9259f3a2466|1716591637||t20788.5690451006s|s218055b|218055|rds|local|vector|||3.72||
