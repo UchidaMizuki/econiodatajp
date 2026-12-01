@@ -18,4 +18,5 @@ tar_source()
 
 tar_plan(
   target_iotable_producer_price,
+  target_sector_conversion,
 )
