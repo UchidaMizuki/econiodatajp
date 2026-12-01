@@ -16,66 +16,82 @@ target_iotable_producer_price <- tar_plan(
   )
 )
 
-# Each sector code's leading letter gives its region and sector type (A-D/K-N:
-# industries, E: value added, P/Q: final demand, H9700/T9700: total output;
-# A/B/K/L/P: 東京都地域, C/D/M/N/Q: その他地域). The other letters are
-# subtotals, dropped here.
+# The sheet's own headers give each sector's 区分 (中間投入/粗付加価値,
+# 中間需要/最終需要) and region (東京都地域/その他地域), merged across each
+# block, hence the `left-up`/`up-left` directions.
 read_file_iotable_producer_price_13_tokyo <- function(file) {
   io_table_reader(file, region_type = "multiregional") |>
     io_table_read_cells(
-      rows_exclude = 1:4,
-      cols_exclude = 1:2
+      rows_exclude = 1:2
     ) |>
     io_table_read_headers(
-      input_names = c("input_sector_code", "input_sector_name"),
-      output_names = c("output_sector_code", "output_sector_name")
-    ) |>
-    as_step(filter)(
-      str_detect(input_sector_code, "^[A-E]|^H9700$"),
-      str_detect(output_sector_code, "^[K-N]|^[PQ]|^T9700$")
-    ) |>
-    as_step(mutate)(
-      across(
-        c(input_sector_code, output_sector_code),
-        \(x) {
-          case_when(
-            str_detect(x, "^[ABKLP]") ~ "1_東京都地域",
-            str_detect(x, "^[CDMNQ]") ~ "2_その他地域"
-          )
-        },
-        .names = "{str_remove(.col, '_sector_code')}_region"
+      input_names = c(
+        `left-up` = "input_category",
+        `left-up` = "input_region",
+        "input_sector_code",
+        "input_sector_name"
+      ),
+      output_names = c(
+        `up-left` = "output_category",
+        `up-left` = "output_region",
+        "output_sector_code",
+        "output_sector_name"
       )
+    ) |>
+    # Drop subtotals (e.g. 内生部門計, 都：輸出計), keeping 生産額.
+    as_step(filter)(
+      !str_detect(input_sector_name, "計$"),
+      !str_detect(output_sector_name, "計$")
     ) |>
     io_table_read_regions(
       input_region_glue = "{input_region}",
       output_region_glue = "{output_region}"
     ) |>
+    as_step(mutate)(
+      # 生産額 has no region, and value added belongs to the region of the
+      # industry that pays it.
+      output_region = if_else(output_sector_name == "生産額", NA, output_region),
+      input_region = case_when(
+        input_sector_name == "生産額" ~ NA,
+        input_category == "粗付加価値" ~ output_region,
+        .default = input_region
+      ),
+      # 生産額, exports and imports sit under 粗付加価値/最終需要 in the sheet.
+      input_category = if_else(
+        input_sector_name == "生産額",
+        "生産額",
+        input_category
+      ),
+      output_category = case_when(
+        output_sector_name == "生産額" ~ "生産額",
+        str_detect(output_sector_name, "^輸出") ~ "輸出",
+        str_detect(output_sector_name, "^（控除）") ~ "輸入",
+        .default = output_category
+      ),
+      # Codes lead with a region letter (e.g. K0111 for 東京都地域, M0111 for
+      # その他地域); drop it so both regions share the same sectors.
+      across(
+        c(input_sector_code, output_sector_code),
+        \(x) str_remove(x, "^[:upper:]")
+      )
+    ) |>
     io_table_read_sector_names(
-      input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
-      output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
+      input_sector_name_glue = "{input_category}/{input_sector_code}_{input_sector_name}",
+      output_sector_name_glue = "{output_category}/{output_sector_code}_{output_sector_name}"
     ) |>
     io_table_read_sector_types(
       import_type = "competitive_import",
-      industry_pattern = "^[A-DK-N]",
-      value_added_pattern = "^E",
-      final_demand_pattern = "^[PQ][679]",
-      export_pattern = "^[PQ]80",
-      import_pattern = "^[PQ]8[4-6]",
-      total_pattern = "^[HT]9700_"
+      industry_pattern = "^中間(投入|需要)/",
+      value_added_pattern = "^粗付加価値/",
+      final_demand_pattern = "^最終需要/",
+      export_pattern = "^輸出/",
+      import_pattern = "^輸入/",
+      total_pattern = "^生産額/"
     ) |>
-    # Value added belongs to the region of the industry it's paid by, and
-    # total output has no region. The region letters are dropped from the
-    # sector names so both regions share the same sectors.
     as_step(mutate)(
-      input_region = if_else(
-        input_sector_type == "value_added",
-        output_region,
-        input_region
-      ),
-      across(c(input_region, output_region), \(x) na_if(x, "NA")),
       across(
         c(input_sector_name, output_sector_name),
-        \(x) str_remove(x, "^[:upper:]")
+        \(x) str_remove(x, "^[^/]+/")
       )
     ) |>
     io_table_read_data(
