@@ -2,9 +2,9 @@ target_margin <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/stat-search/files?stat_infid=000030138089
     file_margin_nation_medium_trade_margin_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000030138089&fileKind=0",
-      destfile = "_targets/user/margin_nation_medium_trade_margin_ja.xlsx"
+      file = "margin_nation_medium_trade_margin_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"
@@ -12,9 +12,9 @@ target_margin <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/stat-search/files?stat_infid=000030138091
     file_margin_nation_medium_transport_margin_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000030138091&fileKind=0",
-      destfile = "_targets/user/margin_nation_medium_transport_margin_ja.xlsx"
+      file = "margin_nation_medium_transport_margin_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

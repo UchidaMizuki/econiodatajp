@@ -2,9 +2,9 @@
 target_iotable_producer_price_04_miyagi <- tar_plan(
   tar_change(
     file_iotable_04_miyagi_101_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.miyagi.jp/documents/27447/r2_101bumon1.xlsx",
-      destfile = "_targets/user/iotable_04_miyagi_101_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_04_miyagi_101_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

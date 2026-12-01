@@ -2,9 +2,9 @@
 target_iotable_producer_price_08_ibaraki <- tar_plan(
   tar_change(
     file_iotable_08_ibaraki_184_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.ibaraki.jp/kikaku/tokei/fukyu/tokei/betsu/sangyo/io2020/documents/r2_io_184.xlsx",
-      destfile = "_targets/user/iotable_08_ibaraki_184_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_08_ibaraki_184_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

@@ -2,9 +2,9 @@
 target_iotable_producer_price_09_tochigi <- tar_plan(
   tar_change(
     file_iotable_09_tochigi_102_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.tochigi.lg.jp/c04/pref/toukei/toukei/documents/h27_102bumonhyou2.xlsx",
-      destfile = "_targets/user/iotable_09_tochigi_102_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_09_tochigi_102_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

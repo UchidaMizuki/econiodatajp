@@ -2,9 +2,9 @@
 target_iotable_producer_price_45_miyazaki <- tar_plan(
   tar_change(
     file_iotable_45_miyazaki_108_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.miyazaki.lg.jp/documents/52621/52621_20260311092327-1.xlsx",
-      destfile = "_targets/user/iotable_45_miyazaki_108_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_45_miyazaki_108_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

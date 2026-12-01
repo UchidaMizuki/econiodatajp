@@ -2,9 +2,9 @@
 target_iotable_producer_price_03_iwate <- tar_plan(
   tar_change(
     file_iotable_03_iwate_103_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www3.pref.iwate.jp/webdb/view/outside/s14Tokei/tokei.download?fileId=s14TokeiInfo-63osf.18OYJ.qg8JA",
-      destfile = "_targets/user/iotable_03_iwate_103_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_03_iwate_103_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

@@ -2,9 +2,9 @@
 target_iotable_producer_price_31_tottori <- tar_plan(
   tar_change(
     file_iotable_31_tottori_107_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.tottori.lg.jp/secure/1433662/io_H27_107.xlsx",
-      destfile = "_targets/user/iotable_31_tottori_107_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_31_tottori_107_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.2.0",
     format = "file"

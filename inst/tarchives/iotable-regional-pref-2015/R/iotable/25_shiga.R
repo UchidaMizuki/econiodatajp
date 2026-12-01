@@ -2,9 +2,9 @@
 target_iotable_producer_price_25_shiga <- tar_plan(
   tar_change(
     file_iotable_25_shiga_107_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.shiga.lg.jp/documents/11141/5596347.xlsx",
-      destfile = "_targets/user/iotable_25_shiga_107_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_25_shiga_107_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.2.0",
     format = "file"

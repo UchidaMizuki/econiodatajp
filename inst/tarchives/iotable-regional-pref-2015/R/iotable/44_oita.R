@@ -2,9 +2,9 @@
 target_iotable_producer_price_44_oita <- tar_plan(
   tar_change(
     file_iotable_44_oita_104_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.oita.jp/uploaded/attachment/2072846.xlsx",
-      destfile = "_targets/user/iotable_44_oita_104_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_44_oita_104_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

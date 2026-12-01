@@ -2,9 +2,9 @@
 target_iotable_producer_price_16_toyama <- tar_plan(
   tar_change(
     file_iotable_16_toyama_187_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.toyama.jp/sections/1015/lib/renkan/_dat27/27187.xls",
-      destfile = "_targets/user/iotable_16_toyama_187_producer_price_competitive_import_ja.xls"
+      file = "iotable_16_toyama_187_producer_price_competitive_import_ja.xls"
     ),
     change = "0.1.0",
     format = "file"

@@ -4,8 +4,9 @@
 # benchmark-year block table every 5 years; FY2005 is the only vintage
 # e-stat.go.jp hosts (see the sibling -2005 tarchive), but METI's own site
 # separately hosts FY1970-1990 as a single-file-per-year batch it put
-# online on 2014-02-04 (hence download_file_meti() -- meti.go.jp, unlike
-# e-stat.go.jp, blocks a plain download.file() request). FY2005's workbook
+# online on 2014-02-04 (meti.go.jp, unlike e-stat.go.jp, refuses automated
+# downloads, so the FY1970-1995 archives can't be built for now; see #35).
+# FY2005's workbook
 # has three sector granularities (12/29/53 sectors); this vintage was only
 # published at one. METI's documentation doesn't name any block-table
 # sector granularity, only its sector count, so `sector_class` here is
@@ -24,9 +25,9 @@
 target_iotable_producer_price <- tar_plan(
   tar_change(
     file_iotable_nation_43_producer_price_competitive_import_ja,
-    download_file_meti(
+    tar_download_file(
       url = "https://www.meti.go.jp/statistics/tyo/tiikiio/result/result_3/xlsx/h2rio70a.xlsx",
-      destfile = "_targets/user/iotable_nation_43_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_nation_43_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

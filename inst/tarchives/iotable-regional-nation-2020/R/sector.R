@@ -2,9 +2,9 @@ target_sector <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200603&tstat=000001218140&stat_infid=000040186856
     file_sector_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040186856&fileKind=0",
-      destfile = "_targets/user/sector_ja.xlsx"
+      file = "sector_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"
@@ -12,9 +12,9 @@ target_sector <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/en/stat-search/files?page=1&toukei=00200603&metadata=1&data=1
     file_sector_en,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000040186856&fileKind=0",
-      destfile = "_targets/user/sector_en.xlsx"
+      file = "sector_en.xlsx"
     ),
     change = "0.1.0",
     format = "file"
@@ -68,9 +68,9 @@ target_sector <- tar_plan(
     # ("令和2年（2020年）産業連関表基本分類－日本標準産業分類（平成25年
     # （2013年）改定）細分類対応表").
     file_sector_jsic_xlsx,
-    download_file(
+    tar_download_file(
       url = "https://www.soumu.go.jp/main_content/001029252.xlsx",
-      destfile = "_targets/user/sector_jsic.xlsx"
+      file = "sector_jsic.xlsx"
     ),
     change = "0.1.0",
     format = "file"

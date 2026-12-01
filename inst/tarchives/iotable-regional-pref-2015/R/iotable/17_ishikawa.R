@@ -2,9 +2,9 @@
 target_iotable_producer_price_17_ishikawa <- tar_plan(
   tar_change(
     file_iotable_17_ishikawa_187_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://toukei.pref.ishikawa.lg.jp/dl/4524/h27io_187sec.xls",
-      destfile = "_targets/user/iotable_17_ishikawa_187_producer_price_competitive_import_ja.xls"
+      file = "iotable_17_ishikawa_187_producer_price_competitive_import_ja.xls"
     ),
     change = "0.1.0",
     format = "file"

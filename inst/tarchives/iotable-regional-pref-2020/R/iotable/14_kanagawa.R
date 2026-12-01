@@ -2,9 +2,9 @@
 target_iotable_producer_price_14_kanagawa <- tar_plan(
   tar_change(
     file_iotable_14_kanagawa_188_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.kanagawa.jp/documents/63167/r2data188.xlsx",
-      destfile = "_targets/user/iotable_14_kanagawa_188_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_14_kanagawa_188_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

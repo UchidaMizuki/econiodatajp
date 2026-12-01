@@ -2,9 +2,9 @@
 target_iotable_producer_price_22_shizuoka <- tar_plan(
   tar_change(
     file_iotable_22_shizuoka_188_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://toukei.pref.shizuoka.jp/bunsekihan/data/documents/r02_io_mat188.xlsx",
-      destfile = "_targets/user/iotable_22_shizuoka_188_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_22_shizuoka_188_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

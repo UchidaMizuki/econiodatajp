@@ -2,9 +2,9 @@
 target_iotable_producer_price_38_ehime <- tar_plan(
   tar_change(
     file_iotable_38_ehime_188_producer_price_competitive_import_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.pref.ehime.jp/uploaded/attachment/171927.xlsx",
-      destfile = "_targets/user/iotable_38_ehime_188_producer_price_competitive_import_ja.xlsx"
+      file = "iotable_38_ehime_188_producer_price_competitive_import_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"

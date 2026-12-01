@@ -2,9 +2,9 @@ target_sector <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200603&tstat=000001073129&cycle=0&tclass1val=0&metadata=1&data=1
     file_sector_ja,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000030137957&fileKind=0",
-      destfile = "_targets/user/sector_ja.xlsx"
+      file = "sector_ja.xlsx"
     ),
     change = "0.1.0",
     format = "file"
@@ -12,9 +12,9 @@ target_sector <- tar_plan(
   tar_change(
     # https://www.e-stat.go.jp/en/stat-search/files?page=1&toukei=00200603&metadata=1&data=1
     file_sector_en,
-    download_file(
+    tar_download_file(
       url = "https://www.e-stat.go.jp/en/stat-search/file-download?statInfId=000030137957&fileKind=0",
-      destfile = "_targets/user/sector_en.xlsx"
+      file = "sector_en.xlsx"
     ),
     change = "0.1.0",
     format = "file"
@@ -73,9 +73,9 @@ target_sector <- tar_plan(
     # 定）細分類対応表"), pages 15-34 (ends right before page 35's
     # "コモディティ・フロー法における商品分類一覧" section).
     file_sector_jsic_pdf,
-    download_file_meti(
+    tar_download_file(
       url = "https://www.soumu.go.jp/main_content/000491295.pdf",
-      destfile = "_targets/user/sector_jsic.pdf"
+      file = "sector_jsic.pdf"
     ),
     change = "0.1.0",
     format = "file"
