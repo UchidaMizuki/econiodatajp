@@ -33,7 +33,11 @@ table (`region_type = "multiregional"` only).}
 applicable, and required, when `region_class = "pref"` and `region_type =
 "regional"`, where it selects one prefecture by the code_name fragment
 used in the archive (e.g. `"01_hokkaido"`, `"13_tokyo"` -- see
-[io_table_available()] to list them). Defaults to `NULL` in every other
+[io_table_available()] to list them). With `region_class = "pref"` and
+`region_type = "multiregional"`, `region = "13_tokyo"` selects Tokyo's own
+two-region (Tokyo and the rest of Japan) table for `year = 2015`/`2020`,
+which keeps the head office (本社) sector in both regions as published.
+Defaults to `NULL` in every other
 case, where it resolves to `"nation"`: `region_class = "nation"` always
 covers the whole country as a single scope, and `region_class =
 "pref"`/`"block"` under `region_type = "multiregional"` also cover the
