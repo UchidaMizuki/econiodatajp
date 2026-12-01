@@ -173,6 +173,31 @@ read_sector_conversion <- function(
   conversion <- dplyr::bind_rows(conversion, automatic) |>
     dplyr::filter(.data$sector_name_from %in% sector_names)
 
+  small <- conversion |>
+    dplyr::filter(.data$sector_class != "pref") |>
+    dplyr::inner_join(nation, by = c("sector_class", "sector_name")) |>
+    dplyr::distinct(.data$sector_name_from, .data$sector_name_small) |>
+    dplyr::mutate(n_small = dplyr::n(), .by = "sector_name_from")
+
+  # A sector split over several small sectors can't share them with another
+  # sector, or the split would mix sectors of different granularity.
+  shared <- small |>
+    dplyr::filter(
+      dplyr::n() > 1 & any(.data$n_small > 1),
+      .by = "sector_name_small"
+    )
+  if (nrow(shared) > 0) {
+    stop(
+      file,
+      ": sectors split over small sectors share them with other sectors: ",
+      stringr::str_flatten_comma(stringr::str_c(
+        shared$sector_name_from,
+        " -> ",
+        shared$sector_name_small
+      ))
+    )
+  }
+
   output_small <- tibble::as_tibble(
     econio::io_total_output(iotable_nation_small)
   )
@@ -191,10 +216,7 @@ read_sector_conversion <- function(
         weight = 1,
         .keep = "none"
       ),
-    conversion |>
-      dplyr::filter(.data$sector_class != "pref") |>
-      dplyr::inner_join(nation, by = c("sector_class", "sector_name")) |>
-      dplyr::distinct(.data$sector_name_from, .data$sector_name_small) |>
+    small |>
       dplyr::left_join(output_small, by = "sector_name_small") |>
       dplyr::mutate(
         sector_class_to = "small",
