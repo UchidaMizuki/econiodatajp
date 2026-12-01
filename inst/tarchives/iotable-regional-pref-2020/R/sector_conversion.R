@@ -43,27 +43,23 @@ target_sector_conversion <- list(
     axis = "input"
   ),
   purrr::map(sector_conversion_files, function(file) {
-    # e.g. "13_tokyo_187_small" -> "13_tokyo", "187", "small"
+    # e.g. "13_tokyo_187_small.csv" -> "13_tokyo", "187", "small"
     file_name <- stringr::str_match(
-      tools::file_path_sans_ext(basename(file)),
-      "^(.+)_([^_]+)_([^_]+)$"
+      basename(file),
+      "^(.+)_([^_]+)_([^_]+)\\.csv$"
     )
     region <- file_name[, 2]
     sector_class_pref <- file_name[, 3]
     sector_class_nation <- file_name[, 4]
 
-    file_target <- paste0("file_sector_conversion_", region)
-    iotable <- rlang::sym(paste0(
-      "iotable_",
-      region,
-      "_",
-      sector_class_pref,
-      "_producer_price_competitive_import_ja"
+    file_target <- stringr::str_c("file_sector_conversion_", region)
+    iotable <- rlang::sym(stringr::str_glue(
+      "iotable_{region}_{sector_class_pref}_producer_price_competitive_import_ja"
     ))
 
     conversion_targets <- purrr::map(c("input", "output"), function(axis) {
       tar_target_raw(
-        paste0("sector_conversion_", region, "_", axis, "_ja"),
+        stringr::str_glue("sector_conversion_{region}_{axis}_ja"),
         rlang::call2(
           "read_sector_conversion",
           file = rlang::sym(file_target),
@@ -121,7 +117,11 @@ read_sector_conversion <- function(
     )
   )
   if (length(unknown_names) > 0) {
-    stop(file, ": not in the table: ", paste(unknown_names, collapse = ", "))
+    stop(
+      file,
+      ": not in the table: ",
+      stringr::str_flatten_comma(unknown_names)
+    )
   }
 
   # National sectors of every class, each with the small sectors it covers.
@@ -163,7 +163,11 @@ read_sector_conversion <- function(
     dplyr::select(!"name")
   unmatched <- automatic$sector_name_from[is.na(automatic$sector_name)]
   if (length(unmatched) > 0) {
-    stop(file, ": no national sector for: ", paste(unmatched, collapse = ", "))
+    stop(
+      file,
+      ": no national sector for: ",
+      stringr::str_flatten_comma(unmatched)
+    )
   }
 
   conversion <- dplyr::bind_rows(conversion, automatic) |>
