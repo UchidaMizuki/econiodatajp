@@ -24,10 +24,17 @@ read_file_iotable_producer_price_108_37_kagawa <- function(file) {
       input_names = c("input_sector_code", "input_sector_name"),
       output_names = c("output_sector_code", "output_sector_name")
     ) |>
+    # Merged sectors put their two codes and two names on separate lines in
+    # the source file (e.g. "341\r\n342"); join them with "・" instead.
     as_step(mutate)(
       across(
-        c(input_sector_code, output_sector_code),
-        \(x) str_replace(x, "\\r\\n", "・")
+        c(
+          input_sector_code,
+          output_sector_code,
+          input_sector_name,
+          output_sector_name
+        ),
+        \(x) str_replace_all(x, "\\r\\n", "・")
       )
     ) |>
     io_table_read_sector_names(
