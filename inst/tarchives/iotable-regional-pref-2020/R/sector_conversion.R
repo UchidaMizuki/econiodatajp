@@ -24,7 +24,33 @@
 # table (as in `io_table_available`) and the national classification its
 # sectors are matched to.
 sector_conversion_pref <- tibble::tribble(
-  ~region, ~sector_class_pref, ~sector_class_nation,
+  ~region        , ~sector_class_pref , ~sector_class_nation ,
+  "11_saitama"   , "183"              , "small"              ,
+  "12_chiba"     , "108"              , "medium"             ,
+  "13_tokyo"     , "187"              , "small"              ,
+  "14_kanagawa"  , "188"              , "small"              ,
+  "15_niigata"   , "182"              , "small"              ,
+  "16_toyama"    , "175"              , "small"              ,
+  "17_ishikawa"  , "188"              , "small"              ,
+  "18_fukui"     , "97"               , "medium"             ,
+  "19_yamanashi" , "188"              , "small"              ,
+  "21_gifu"      , "188"              , "small"              ,
+  "22_shizuoka"  , "188"              , "small"              ,
+  "24_mie"       , "186"              , "small"              ,
+  "25_shiga"     , "108"              , "medium"             ,
+  "26_kyoto"     , "106"              , "medium"             ,
+  "27_osaka"     , "108"              , "medium"             ,
+  "30_wakayama"  , "108"              , "medium"             ,
+  "32_shimane"   , "39"               , "large"              ,
+  "33_okayama"   , "188"              , "small"              ,
+  "34_hiroshima" , "108"              , "medium"             ,
+  "35_yamaguchi" , "108"              , "medium"             ,
+  "38_ehime"     , "188"              , "small"              ,
+  "40_fukuoka"   , "107"              , "medium"             ,
+  "41_saga"      , "108"              , "medium"             ,
+  "42_nagasaki"  , "108"              , "medium"             ,
+  "45_miyazaki"  , "108"              , "medium"             ,
+  "46_kagoshima" , "104"              , "medium"             ,
 )
 
 target_sector_conversion <- purrr::pmap(
@@ -78,7 +104,9 @@ read_sector_conversion <- function(
       paste(duplicated_names, collapse = ", ")
     )
   }
-  empty_names <- conversion$sector_name_pref[conversion$sector_name_nation == ""]
+  empty_names <- conversion$sector_name_pref[
+    conversion$sector_name_nation == ""
+  ]
   if (length(empty_names) > 0) {
     stop(
       file,

@@ -25,12 +25,10 @@ combination has sector data; see [io_sector_available] to list which do.}
 \item{year}{Year of the data.}
 
 \item{region}{Which single region to select within `region_class`,
-matching [io_table_get()]'s `region`. Defaults to `NULL`, which resolves
-to `"nation"` -- as of writing, sector data only exists for `region_class
-= "nation"` pipelines, so there's no other value to pass yet; the
-argument exists so a future `region_class = "pref"`/`"block"` sector
-archive (keyed per-prefecture/per-block the same way [io_table_get()]'s
-tables are) wouldn't need a signature change to support it.}
+matching [io_table_get()]'s `region`, e.g. `"13_tokyo"`. Defaults to
+`NULL`, which resolves to `"nation"`. Prefectures only have
+[io_sector_conversion_get()] data; see [io_sector_available] to list
+which do.}
 
 \item{axis}{Which axis of the table's classification to fetch, `"input"`
 (rows) or `"output"` (columns). No default -- must be specified: the two
@@ -53,4 +51,14 @@ The crosswalk between sector classification tiers (`"basic"` ->
 internally to reclassify a table from its `"basic"` sector classification
 to a coarser one. See [io_sector_get()] for the sector names and tiers
 themselves.
+}
+\details{
+For a prefecture (`region_class = "pref"`, e.g. `region = "13_tokyo"`),
+it is instead the crosswalk from the industry sectors of the prefectural
+table to the national sector classification, to pass to
+[econio::io_reclass()]. Each prefectural sector belongs to exactly one
+national sector. Where a prefecture merges several national sectors, the
+national side is a merged sector, e.g. `"0111_穀類 + 0112_いも類"`, and a
+sector with no national counterpart, e.g. Tokyo's `"1000_本社"`, maps to
+itself. Value added and final demand sectors aren't included.
 }

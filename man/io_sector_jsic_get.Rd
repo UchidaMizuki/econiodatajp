@@ -21,12 +21,10 @@ io_sector_jsic_get(
 \item{year}{Year of the data.}
 
 \item{region}{Which single region to select within `region_class`,
-matching [io_table_get()]'s `region`. Defaults to `NULL`, which resolves
-to `"nation"` -- as of writing, sector data only exists for `region_class
-= "nation"` pipelines, so there's no other value to pass yet; the
-argument exists so a future `region_class = "pref"`/`"block"` sector
-archive (keyed per-prefecture/per-block the same way [io_table_get()]'s
-tables are) wouldn't need a signature change to support it.}
+matching [io_table_get()]'s `region`, e.g. `"13_tokyo"`. Defaults to
+`NULL`, which resolves to `"nation"`. Prefectures only have
+[io_sector_conversion_get()] data; see [io_sector_available] to list
+which do.}
 
 \item{axis}{Always `"output"` -- see Details.}
 
