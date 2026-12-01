@@ -83,27 +83,15 @@ read_file_iotable_producer_price_13_tokyo <- function(file) {
     ) |>
     # 区分 is no longer needed once each sector's type is set.
     as_step(select)(!c(input_category, output_category)) |>
-    # `io_table_read_sector_types()` only looks at sector names, so each name
-    # is temporarily prefixed with its type (e.g. "industry/0111_穀類") and
-    # the prefix is removed right after.
     io_table_read_sector_names(
-      input_sector_name_glue = "{input_type}/{input_sector_code}_{input_sector_name}",
-      output_sector_name_glue = "{output_type}/{output_sector_code}_{output_sector_name}"
+      input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
+      output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
     ) |>
-    io_table_read_sector_types(
-      import_type = "competitive_import",
-      industry_pattern = "^industry/",
-      value_added_pattern = "^value_added/",
-      final_demand_pattern = "^final_demand/",
-      export_pattern = "^export/",
-      import_pattern = "^import/",
-      total_pattern = "^total/"
-    ) |>
-    as_step(mutate)(
-      across(
-        c(input_sector_name, output_sector_name),
-        \(x) str_remove(x, "^[a-z_]+/")
-      )
+    # Sector types are already set above, so they are used as they are
+    # instead of matching sector names with `io_table_read_sector_types()`.
+    as_step(rename, "io_table_read_sector_types")(
+      input_sector_type = input_type,
+      output_sector_type = output_type
     ) |>
     io_table_read_data(
       value_scale = 1e6
