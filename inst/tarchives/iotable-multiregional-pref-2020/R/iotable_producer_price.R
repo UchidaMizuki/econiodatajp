@@ -18,26 +18,30 @@ target_iotable_producer_price <- tar_plan(
 
 # The sheet's own headers give each sector's 区分 (中間投入/粗付加価値,
 # 中間需要/最終需要) and region (東京都地域/その他地域), merged across each
-# block, hence the `left-up`/`up-left` directions.
+# block, hence the `left-up`/`up-left` directions. `unpivotr::behead()` is
+# called directly, as `io_table_read_headers()` renames each column to its
+# direction.
 read_file_iotable_producer_price_13_tokyo <- function(file) {
   io_table_reader(file, region_type = "multiregional") |>
     io_table_read_cells(
       rows_exclude = 1:2
     ) |>
-    io_table_read_headers(
-      input_names = c(
-        `left-up` = "input_category",
-        `left-up` = "input_region",
-        "input_sector_code",
-        "input_sector_name"
-      ),
-      output_names = c(
-        `up-left` = "output_category",
-        `up-left` = "output_region",
-        "output_sector_code",
-        "output_sector_name"
-      )
-    ) |>
+    as_step(
+      function(cells) {
+        cells |>
+          unpivotr::behead("left-up", input_category) |>
+          unpivotr::behead("left-up", input_region) |>
+          unpivotr::behead("left", input_sector_code) |>
+          unpivotr::behead("left", input_sector_name) |>
+          unpivotr::behead("up-left", output_category) |>
+          unpivotr::behead("up-left", output_region) |>
+          unpivotr::behead("up", output_sector_code) |>
+          unpivotr::behead("up", output_sector_name) |>
+          unpivotr::pack() |>
+          select(starts_with(c("input_", "output_")), value)
+      },
+      "io_table_read_headers"
+    )() |>
     # Drop subtotals (e.g. 内生部門計, 都：輸出計), keeping 生産額.
     as_step(filter)(
       !str_detect(input_sector_name, "計$"),
@@ -50,7 +54,11 @@ read_file_iotable_producer_price_13_tokyo <- function(file) {
     as_step(mutate)(
       # 生産額 has no region, and value added belongs to the region of the
       # industry that pays it.
-      output_region = if_else(output_sector_name == "生産額", NA, output_region),
+      output_region = if_else(
+        output_sector_name == "生産額",
+        NA,
+        output_region
+      ),
       input_region = case_when(
         input_sector_name == "生産額" ~ NA,
         input_category == "粗付加価値" ~ output_region,
