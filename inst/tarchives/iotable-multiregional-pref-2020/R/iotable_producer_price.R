@@ -16,9 +16,10 @@ target_iotable_producer_price <- tar_plan(
   )
 )
 
-# The sheet's own headers give each sector's 区分 (中間投入/粗付加価値,
-# 中間需要/最終需要) and region (東京都地域/その他地域), merged across each
-# block, hence the `left-up`/`up-left` directions.
+# Reads the sheet's own headers: 区分 (中間投入/粗付加価値, 中間需要/最終需要),
+# region (東京都地域/その他地域), sector code and sector name. 区分 and
+# region are merged cells spanning each block, so they are read with the
+# `left-up`/`up-left` directions.
 read_file_iotable_producer_price_13_tokyo <- function(file) {
   io_table_reader(file, region_type = "multiregional") |>
     io_table_read_cells(
@@ -38,7 +39,7 @@ read_file_iotable_producer_price_13_tokyo <- function(file) {
         "output_sector_name"
       )
     ) |>
-    # Drop subtotals (e.g. 内生部門計, 都：輸出計), keeping 生産額.
+    # Drop subtotals (e.g. 内生部門計, 都：輸出計). 生産額 is kept.
     as_step(filter)(
       !str_detect(input_sector_name, "計$"),
       !str_detect(output_sector_name, "計$")
@@ -48,54 +49,58 @@ read_file_iotable_producer_price_13_tokyo <- function(file) {
       output_region_glue = "{output_region}"
     ) |>
     as_step(mutate)(
-      # 生産額 has no region, and value added belongs to the region of the
-      # industry that pays it.
+      # 生産額 has no region.
       output_region = if_else(
         output_sector_name == "生産額",
         NA,
         output_region
       ),
+      # Value added belongs to the region of the industry that pays it.
       input_region = case_when(
         input_sector_name == "生産額" ~ NA,
         input_category == "粗付加価値" ~ output_region,
         .default = input_region
       ),
-      # 生産額, exports and imports sit under 粗付加価値/最終需要 in the sheet.
-      input_category = if_else(
-        input_sector_name == "生産額",
-        "生産額",
-        input_category
+      # Sector type of each row and column.
+      input_type = case_when(
+        input_sector_name == "生産額" ~ "total",
+        input_category == "中間投入" ~ "industry",
+        input_category == "粗付加価値" ~ "value_added"
       ),
-      output_category = case_when(
-        output_sector_name == "生産額" ~ "生産額",
-        str_detect(output_sector_name, "^輸出") ~ "輸出",
-        str_detect(output_sector_name, "^（控除）") ~ "輸入",
-        .default = output_category
+      output_type = case_when(
+        output_sector_name == "生産額" ~ "total",
+        str_detect(output_sector_name, "^輸出") ~ "export",
+        str_detect(output_sector_name, "^（控除）") ~ "import",
+        output_category == "中間需要" ~ "industry",
+        output_category == "最終需要" ~ "final_demand"
       ),
-      # Codes lead with a region letter (e.g. K0111 for 東京都地域, M0111 for
-      # その他地域); drop it so both regions share the same sectors.
+      # Sector codes start with a region letter (e.g. K0111 for 東京都地域,
+      # M0111 for その他地域). Drop it so both regions share the same sectors.
       across(
         c(input_sector_code, output_sector_code),
         \(x) str_remove(x, "^[:upper:]")
       )
     ) |>
+    # `io_table_read_sector_types()` only looks at sector names, so each name
+    # is temporarily prefixed with its type (e.g. "industry/0111_穀類") and
+    # the prefix is removed right after.
     io_table_read_sector_names(
-      input_sector_name_glue = "{input_category}/{input_sector_code}_{input_sector_name}",
-      output_sector_name_glue = "{output_category}/{output_sector_code}_{output_sector_name}"
+      input_sector_name_glue = "{input_type}/{input_sector_code}_{input_sector_name}",
+      output_sector_name_glue = "{output_type}/{output_sector_code}_{output_sector_name}"
     ) |>
     io_table_read_sector_types(
       import_type = "competitive_import",
-      industry_pattern = "^中間(投入|需要)/",
-      value_added_pattern = "^粗付加価値/",
-      final_demand_pattern = "^最終需要/",
-      export_pattern = "^輸出/",
-      import_pattern = "^輸入/",
-      total_pattern = "^生産額/"
+      industry_pattern = "^industry/",
+      value_added_pattern = "^value_added/",
+      final_demand_pattern = "^final_demand/",
+      export_pattern = "^export/",
+      import_pattern = "^import/",
+      total_pattern = "^total/"
     ) |>
     as_step(mutate)(
       across(
         c(input_sector_name, output_sector_name),
-        \(x) str_remove(x, "^[^/]+/")
+        \(x) str_remove(x, "^[a-z_]+/")
       )
     ) |>
     io_table_read_data(
