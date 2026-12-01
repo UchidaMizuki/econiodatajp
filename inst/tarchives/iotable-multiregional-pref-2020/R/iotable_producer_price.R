@@ -81,6 +81,8 @@ read_file_iotable_producer_price_13_tokyo <- function(file) {
         \(x) str_remove(x, "^[:upper:]")
       )
     ) |>
+    # 区分 is no longer needed once each sector's type is set.
+    as_step(select)(!c(input_category, output_category)) |>
     # `io_table_read_sector_types()` only looks at sector names, so each name
     # is temporarily prefixed with its type (e.g. "industry/0111_穀類") and
     # the prefix is removed right after.

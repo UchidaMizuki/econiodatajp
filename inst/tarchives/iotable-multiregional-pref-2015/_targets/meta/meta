@@ -62,7 +62,7 @@ read_file_sector_jsic_pdf|function|a21a13a9ad0b8a07
 read_file_sector_jsic_xlsx|function|81dcacc4c97832ae
 io_table_to_blocks|function|d41868975a2dfc73
 io_paths_direct|function|662634460aa14b7b
-read_file_iotable_producer_price_13_tokyo|function|3add08d5c0b854ef
+read_file_iotable_producer_price_13_tokyo|function|09079d8a91e33e35
 io_add_sector|function|b0521eb12e2b54ab
 io_regional_demand|function|1602b71f29b85dc8
 io_total|function|353992fd67604eff
@@ -97,5 +97,5 @@ tidy.econ_io_table|function|c77f670983ee8f2d
 io_trophic_incoherence|function|9f5659673517a9cb
 io_trophic_level|function|c2760d9d6bc35598
 io_spectral_embedding|function|62a31cc66214fdeb
-file_iotable_13_tokyo_182_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1886122948||t20788.5643009469s|s58b|58|rds|local|vector|||0.06||
-iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|4060471613ec8543|453387e92a44dd4d|042da7011fdba6ca|1716591637||t20788.5643465598s|s218050b|218050|rds|local|vector|||3.89||
+file_iotable_13_tokyo_182_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1886122948||t20788.5665148427s|s58b|58|rds|local|vector|||0.06||
+iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|4060471613ec8543|453387e92a44dd4d|32f2dc86e272e2cf|1716591637||t20788.5665620901s|s218050b|218050|rds|local|vector|||4.04||
