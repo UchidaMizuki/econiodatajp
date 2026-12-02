@@ -82,13 +82,20 @@ read_file_iotable_producer_price_110_04_miyagi <- function(file) {
       input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
       output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
     ) |>
+    # Sectors without a code in the sheet keep their name alone.
+    as_step(mutate)(
+      across(
+        c(input_sector_name, output_sector_name),
+        \(x) str_remove(x, "^(NA)?_")
+      )
+    ) |>
     io_table_read_sector_types(
       import_type = "competitive_import",
       industry_total_pattern = industry_total_pattern,
       value_added_total_pattern = value_added_total_pattern,
       final_demand_total_pattern = final_demand_total_pattern,
-      export_pattern = "_移輸出$",
-      import_pattern = "_（控除）移輸入$",
+      export_pattern = "^移輸出$",
+      import_pattern = "^（控除）移輸入$",
       total_pattern = total_pattern
     ) |>
     io_table_read_data(

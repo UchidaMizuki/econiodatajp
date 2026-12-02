@@ -47,12 +47,16 @@ read_file_iotable_producer_price_104_01_hokkaido <- function(file) {
       input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
       output_sector_name_glue = "{output_sector_code}_{output_sector_name_1}{output_sector_name_2}{output_sector_name_3}"
     ) |>
-    # A column label that differs from the row label.
+    # Sectors without a code in the sheet keep their name alone.
     as_step(mutate)(
-      output_sector_name = case_match(
-        output_sector_name,
-        "26_化学最終製品(医薬品を除く。)" ~ "26_化学最終製品（医薬品を除く。）",
-        .default = output_sector_name
+      across(
+        c(input_sector_name, output_sector_name),
+        \(x) {
+          x |>
+            str_remove("^(NA)?_") |>
+            # The rest of the table uses full-width parentheses.
+            chartr(old = "()", new = "（）")
+        }
       )
     ) |>
     io_table_read_sector_types(

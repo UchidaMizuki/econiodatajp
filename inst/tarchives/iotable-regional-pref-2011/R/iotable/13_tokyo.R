@@ -53,6 +53,19 @@ read_file_iotable_producer_price_190_13_tokyo <- function(file) {
       import_total_pattern = import_total_pattern,
       total_pattern = total_pattern
     ) |>
+    # Spending in Tokyo by other prefectures' residents and establishments is
+    # typed as export, as in the 2020 table. The table places it among final
+    # demand.
+    as_step(mutate)(
+      output_sector_type = if_else(
+        str_detect(
+          output_sector_name,
+          "^(6111_他県事業所家計外消費支出|921[12]_他県民支出.*)$"
+        ),
+        "export",
+        output_sector_type
+      )
+    ) |>
     io_table_read_data(
       value_scale = 1e6
     ) |>
