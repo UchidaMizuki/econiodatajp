@@ -38,10 +38,9 @@ read_file_iotable_producer_price_188_28_hyogo <- function(file) {
     # The column of 道路貨物輸送 is labelled as 自家輸送, which the table
     # doesn't have as a sector.
     as_step(mutate)(
-      output_sector_name = case_match(
+      output_sector_name = replace_values(
         output_sector_name,
-        "5732_自家輸送（貨物自動車）" ~ "5722_道路貨物輸送（自家輸送を除く。）",
-        .default = output_sector_name
+        "5732_自家輸送（貨物自動車）" ~ "5722_道路貨物輸送（自家輸送を除く。）"
       )
     ) |>
     io_table_read_sector_types(

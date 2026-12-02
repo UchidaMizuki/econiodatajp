@@ -36,11 +36,10 @@ read_file_iotable_producer_price_107_07_fukushima <- function(file) {
     ) |>
     # Column labels that differ from the row labels.
     as_step(mutate)(
-      output_sector_name = case_match(
+      output_sector_name = replace_values(
         output_sector_name,
         "11_肥料・有機質肥料（別掲を除く。）" ~ "11_飼料・有機質肥料（別掲を除く。）",
-        "59_その他の輸送機械" ~ "59_その他の輸送機械・同修理",
-        .default = output_sector_name
+        "59_その他の輸送機械" ~ "59_その他の輸送機械・同修理"
       )
     ) |>
     io_table_read_sector_types(

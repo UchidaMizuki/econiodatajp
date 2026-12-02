@@ -58,10 +58,9 @@ read_file_iotable_producer_price_104_01_hokkaido <- function(file) {
     # parentheses. It follows the row label, since the table's other sector
     # names mostly use full-width ones (12 of 13).
     as_step(mutate)(
-      output_sector_name = case_match(
+      output_sector_name = replace_values(
         output_sector_name,
-        "26_化学最終製品(医薬品を除く。)" ~ "26_化学最終製品（医薬品を除く。）",
-        .default = output_sector_name
+        "26_化学最終製品(医薬品を除く。)" ~ "26_化学最終製品（医薬品を除く。）"
       )
     ) |>
     io_table_read_sector_types(

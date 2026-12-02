@@ -43,11 +43,10 @@ read_file_iotable_producer_price_190_19_yamanashi <- function(file) {
     ) |>
     # Row labels that differ from the column labels.
     as_step(mutate)(
-      input_sector_name = case_match(
+      input_sector_name = replace_values(
         input_sector_name,
         "0621_窯業原料鉱物" ~ "0621_石炭・石油・天然ガス",
-        "5722_道路貨物輸送（除自家輸送）" ~ "5722_道路貨物輸送（自家輸送を除く。）",
-        .default = input_sector_name
+        "5722_道路貨物輸送（除自家輸送）" ~ "5722_道路貨物輸送（自家輸送を除く。）"
       )
     ) |>
     io_table_read_sector_types(
