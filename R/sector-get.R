@@ -67,11 +67,12 @@ io_sector_get <- function(
 #' themselves.
 #'
 #' For a prefecture (`region_class = "pref"`, e.g. `region = "13_tokyo"`),
-#' it is instead the crosswalk from the industry sectors of the prefectural
-#' table to the national `"small"` sectors, to pass to [econio::io_reclass()].
-#' A prefectural sector that covers several small sectors is split by their
-#' national output, given in the `weight` column. A sector with no national
-#' counterpart, e.g. Tokyo's `"1000_本社"`, maps to itself
+#' it is instead the correspondence from the industry sectors of the
+#' prefectural table to the national `"small"` sectors, one row per pair. A
+#' prefectural sector that spans several small sectors covers them wholly (no
+#' other prefectural sector maps to any of them), so it can be apportioned to
+#' them; the weights for that are left to downstream estimation. A sector with
+#' no national counterpart, e.g. Tokyo's `"1000_本社"`, maps to itself
 #' (`sector_class_to = "pref"`). Value added and final demand sectors aren't
 #' included.
 #'
@@ -79,8 +80,7 @@ io_sector_get <- function(
 #'
 #' @return A tibble with one row per `sector_class_from`/`sector_class_to`
 #' sector pair, with columns `sector_type`, `sector_class_from`,
-#' `sector_name_from`, `sector_class_to`, and `sector_name_to`, and for a
-#' prefecture also `weight`.
+#' `sector_name_from`, `sector_class_to`, and `sector_name_to`.
 #'
 #' @export
 io_sector_conversion_get <- function(

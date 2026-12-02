@@ -1,8 +1,9 @@
 # Correspondence from each prefecture's industry sectors to the national small
 # sectors (統合小分類) of the same year, served by
 # `io_sector_conversion_get(region_class = "pref", year = ..., region = ...,
-# axis = ...)` and usable directly as `econio::io_reclass()` data. A
-# prefectural pipeline declares its targets with
+# axis = ...)`. It's the basis for apportioning prefectural sectors to
+# national sectors downstream; the weights for that are estimated outside this
+# package. A prefectural pipeline declares its targets with
 # `sector_conversion_targets(year)`.
 #
 # Each prefectural table has one hand-edited CSV file (UTF-8, opens in Excel),
@@ -18,33 +19,26 @@
 # counterpart, e.g. Tokyo's "1000_本社", is listed with
 # `sector_class_nation = "pref"` and its own name, so that it's kept as it is.
 #
-# National sectors are expanded to their small sectors:
-# - One prefectural sector to one small sector, or several prefectural sectors
-#   to the same small sector (aggregation), each get weight 1.
-# - A prefectural sector may be split over several small sectors, by their
-#   national output, only when no other prefectural sector maps to any of
-#   them: it then wholly contains them, and aggregating back gives the
-#   prefectural table exactly.
+# National sectors are expanded to their small sectors, giving one row per
+# pair of a prefectural sector and a small sector:
+# - One prefectural sector may map to one small sector, and several
+#   prefectural sectors may map to the same small sector.
+# - A prefectural sector may be spread over several small sectors only when no
+#   other prefectural sector maps to any of them: it then covers them wholly,
+#   so that apportioning it is well-defined.
 # - Otherwise, map it only to the small sector(s) of its main content in the
 #   prefecture's classification table, and leave the others empty in that
 #   prefecture (e.g. Miyagi's 0111, also mapped from its 米 sector, or the
 #   national sectors merged into others in the 2015 Okinawa table). The check
 #   on shared small sectors below enforces this.
-# Only industry sectors are covered: value added and final demand sectors are
-# kept as they are by `econio::io_reclass()`.
+# Only industry sectors are covered.
 
-# Targets of the national tables of `year` used for the weights, and of the
-# conversion of each prefectural table with a CSV file.
+# Targets of the national sector conversion of `year`, and of the
+# correspondence of each prefectural table with a CSV file.
 sector_conversion_targets <- function(year) {
   files <- fs::dir_ls("sector_conversion", glob = "*.csv")
 
   list(
-    econiodatajp::io_table_target(
-      iotable_nation_small,
-      region_class = "nation",
-      year = year,
-      sector_class = "small"
-    ),
     econiodatajp::io_sector_conversion_target(
       sector_conversion_nation,
       region_class = "nation",
@@ -79,7 +73,6 @@ sector_conversion_targets <- function(year) {
             iotable = iotable,
             axis = axis,
             sector_class_pref = sector_class_pref,
-            iotable_nation_small = quote(iotable_nation_small),
             sector_conversion_nation = quote(sector_conversion_nation)
           )
         )
@@ -93,15 +86,13 @@ sector_conversion_targets <- function(year) {
   )
 }
 
-# Build the conversion of the industry sectors on one axis of a prefectural
-# table to the national small sectors, with weights that sum to 1 for each
-# prefectural sector.
+# Build the correspondence from the industry sectors on one axis of a
+# prefectural table to the national small sectors.
 read_sector_conversion <- function(
   file,
   iotable,
   axis,
   sector_class_pref,
-  iotable_nation_small,
   sector_conversion_nation
 ) {
   # Each check guards against an error that would otherwise pass silently.
@@ -205,8 +196,9 @@ read_sector_conversion <- function(
     dplyr::inner_join(nation, by = c("sector_class", "sector_name")) |>
     dplyr::distinct(.data$sector_name_from, .data$sector_name_small) |>
     dplyr::mutate(n_small = dplyr::n(), .by = "sector_name_from")
-  # A sector split over several small sectors can't share them with another
-  # sector, or the split would mix sectors of different granularity.
+  # A prefectural sector spread over several small sectors must cover them
+  # wholly, so that apportioning it is well-defined: no other prefectural
+  # sector may map to any of them.
   shared <- small |>
     dplyr::filter(
       dplyr::n() > 1 & any(.data$n_small > 1),
@@ -214,32 +206,7 @@ read_sector_conversion <- function(
     )
   check(
     stringr::str_c(shared$sector_name_from, " -> ", shared$sector_name_small),
-    "sectors split over small sectors share them with other sectors"
-  )
-
-  # 4. Weight the small sectors of each prefectural sector by national output.
-  output_small <- tibble::as_tibble(
-    econio::io_total_output(iotable_nation_small)
-  )
-  output_small <- tibble::tibble(
-    sector_name_small = econio::io_sector_name(output_small$input$sector),
-    output = output_small$.
-  )
-  # A sector mapped to a single small sector takes all of it, even when its
-  # national output is 0 (e.g. 鉄屑 in the 2015 table).
-  small <- small |>
-    dplyr::left_join(output_small, by = "sector_name_small") |>
-    dplyr::mutate(
-      weight = if (dplyr::n() == 1) 1 else .data$output / sum(.data$output),
-      .by = "sector_name_from"
-    )
-  weight_total <- small |>
-    dplyr::summarise(total = sum(.data$weight), .by = "sector_name_from")
-  check(
-    weight_total$sector_name_from[
-      is.na(weight_total$total) | abs(weight_total$total - 1) > 1e-8
-    ],
-    "weights don't sum to 1"
+    "sectors spread over several small sectors must cover them wholly, but share them with other sectors"
   )
 
   dplyr::bind_rows(
@@ -249,7 +216,6 @@ read_sector_conversion <- function(
         sector_name_from = .data$sector_name_from,
         sector_class_to = "pref",
         sector_name_to = .data$sector_name,
-        weight = 1,
         .keep = "none"
       ),
     small |>
@@ -257,7 +223,6 @@ read_sector_conversion <- function(
         sector_name_from = .data$sector_name_from,
         sector_class_to = "small",
         sector_name_to = .data$sector_name_small,
-        weight = .data$weight,
         .keep = "none"
       )
   ) |>
