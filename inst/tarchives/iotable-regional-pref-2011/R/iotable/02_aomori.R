@@ -57,7 +57,7 @@ read_file_iotable_producer_price_108_02_aomori <- function(file) {
           x |>
             str_remove("^(NA)?_") |>
             # The rest of the table uses full-width parentheses.
-            chartr(old = "()", new = "（）")
+            str_replace_all(c("\\(" = "（", "\\)" = "）"))
         }
       )
     ) |>
