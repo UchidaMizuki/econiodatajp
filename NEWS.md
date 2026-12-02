@@ -1,6 +1,7 @@
 # econiodatajp (development version)
 
 * Updated the maintainer email address to dev@uchidamizuki.com.
+* `io_table_get()`/`io_table_available` now also cover Tokyo's own two-region (Tokyo and the rest of Japan) interregional table for `year = 2011`, as `region_type = "multiregional"`, `region_class = "pref"`, `region = "13_tokyo"`, `sector_class = "190"`. As for 2015 and 2020, both regions keep the head office (本社) sector as published.
 
 # econiodatajp 0.1.3
 

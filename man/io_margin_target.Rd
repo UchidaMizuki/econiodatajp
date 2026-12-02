@@ -52,7 +52,7 @@ applicable, and required, when `region_class = "pref"` and `region_type =
 used in the archive (e.g. `"01_hokkaido"`, `"13_tokyo"` -- see
 [io_table_available()] to list them). With `region_class = "pref"` and
 `region_type = "multiregional"`, `region = "13_tokyo"` selects Tokyo's own
-two-region (Tokyo and the rest of Japan) table for `year = 2015`/`2020`,
+two-region (Tokyo and the rest of Japan) table for `year = 2011`/`2015`/`2020`,
 which keeps the head office (本社) sector in both regions as published.
 Defaults to `NULL` in every other
 case, where it resolves to `"nation"`: `region_class = "nation"` always
