@@ -402,7 +402,7 @@ io_total|function|353992fd67604eff
 read_file_iotable_producer_price_107_41_saga|function|28952278b46c51e1
 read_file_iotable_producer_price_107_10_gunma|function|6d4abe31b631206d
 read_file_iotable_producer_price_103_18_fukui|function|cf48b5671c076d53
-read_file_iotable_producer_price_101_04_miyagi|function|c55dbb28d9e02060
+read_file_iotable_producer_price_101_04_miyagi|function|d43762923cb99f17
 read_file_iotable_producer_price_186_23_aichi|function|c962c94f31be2690
 read_file_iotable_producer_price_102_09_tochigi|function|f90701904b8d1283
 read_file_iotable_producer_price_187_27_osaka|function|c7468c9b59f9f61a
@@ -427,12 +427,12 @@ read_file_iotable_producer_price_107_36_tokushima|function|79d511105b48b264
 read_file_iotable_producer_price_97_32_shimane|function|a11a2f43f5796f08
 read_file_iotable_producer_price_185_28_hyogo|function|bb1c498325e0b748
 read_file_iotable_producer_price_187_20_nagano|function|647e262585dd0fef
-read_file_iotable_producer_price_105_01_hokkaido|function|3e1fe739c2726f3c
+read_file_iotable_producer_price_105_01_hokkaido|function|f7e0db76c4d80ba9
 read_file_iotable_producer_price_187_22_shizuoka|function|2ad18e22c15708f8
 read_file_iotable_producer_price_105_37_kagawa|function|fb4a77ab375fd3f7
 read_file_iotable_producer_price_107_45_miyazaki|function|525494bbeeec0e86
 read_file_iotable_producer_price_106_40_fukuoka|function|bca2ebb80704af05
-read_file_iotable_producer_price_107_02_aomori|function|50ea1c479a61705d
+read_file_iotable_producer_price_107_02_aomori|function|d73085af67698c5c
 read_file_iotable_producer_price_182_13_tokyo|function|b79f5a8f73631611
 read_file_iotable_producer_price_187_21_gifu|function|40b5bc1ba08cabcc
 read_file_iotable_producer_price_187_33_okayama|function|6ca6dc014f4c2e9b
@@ -475,9 +475,9 @@ io_spectral_embedding|function|62a31cc66214fdeb
 io_trophic_level|function|c2760d9d6bc35598
 io_trophic_incoherence|function|9f5659673517a9cb
 tidy.econ_io_table|function|c77f670983ee8f2d
-file_iotable_01_hokkaido_105_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1002791048||t20789.5800679352s|s58b|58|rds|local|vector|||0.04||
-file_iotable_02_aomori_107_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1403336901||t20789.5800681959s|s58b|58|rds|local|vector|||0||
-file_iotable_04_miyagi_101_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-127024702||t20789.5800685595s|s58b|58|rds|local|vector|||0||
-iotable_01_hokkaido_105_producer_price_competitive_import_ja|stem|91fd0f8b674aec8f|9e19b4c14c49c41f|c14df79683ec155d|-485601056||t20789.5800884761s|s31313b|31313|rds|local|vector|||1.7|There was 1 warning in `f()`. ℹ In argument: `across(...)`. Caused by warning: ! `case_match()` was deprecated in dplyr 1.2.0. ℹ Please use `recode_values()` instead.|
-iotable_02_aomori_107_producer_price_competitive_import_ja|stem|6b0006d6d5218793|aa9cb9d731260e95|cbcd59a7d10495a1|1174792300||t20789.5800934574s|s24499b|24499|rds|local|vector|||0.41||
-iotable_04_miyagi_101_producer_price_competitive_import_ja|stem|65694720161f830f|9133e1931019cf14|9404daec74fc9f43|-1448870305||t20789.5801005441s|s26680b|26680|rds|local|vector|||0.6||
+file_iotable_01_hokkaido_105_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1002791048||t20789.5989162575s|s58b|58|rds|local|vector|||0.06||
+file_iotable_02_aomori_107_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1403336901||t20789.5989165354s|s58b|58|rds|local|vector|||0||
+file_iotable_04_miyagi_101_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-127024702||t20789.5989169084s|s58b|58|rds|local|vector|||0||
+iotable_01_hokkaido_105_producer_price_competitive_import_ja|stem|ca086239b427b9ea|9e19b4c14c49c41f|1d008f7116a5cd0e|-485601056||t20789.5989361148s|s31323b|31323|rds|local|vector|||1.64|There was 1 warning in `f()`. ℹ In argument: `across(...)`. Caused by warning: ! `case_match()` was deprecated in dplyr 1.2.0. ℹ Please use `recode_values()` instead.|
+iotable_02_aomori_107_producer_price_competitive_import_ja|stem|e7809d8ed05c19ee|aa9cb9d731260e95|25918a81199d4f3c|1174792300||t20789.5989409653s|s24504b|24504|rds|local|vector|||0.4||
+iotable_04_miyagi_101_producer_price_competitive_import_ja|stem|b82bda2574782e8c|9133e1931019cf14|86d88341c2119736|-1448870305||t20789.5989476857s|s26676b|26676|rds|local|vector|||0.56||

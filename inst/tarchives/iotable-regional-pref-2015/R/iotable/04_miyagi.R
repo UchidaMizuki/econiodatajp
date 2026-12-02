@@ -71,9 +71,7 @@ read_file_iotable_producer_price_101_04_miyagi <- function(file) {
           x |>
             str_remove("^_") |>
             # Column numbers used in the sheet's formulas, e.g. 移輸出④
-            str_remove_all("[①-⑳]") |>
-            # The rest of the table uses full-width parentheses.
-            str_replace_all(c("\\(" = "（", "\\)" = "）"))
+            str_remove_all("[①-⑳]")
         }
       )
     ) |>
@@ -83,7 +81,7 @@ read_file_iotable_producer_price_101_04_miyagi <- function(file) {
       value_added_total_pattern = value_added_total_pattern,
       final_demand_total_pattern = final_demand_total_pattern,
       export_pattern = "移輸出$",
-      import_pattern = "（控除）移輸入$",
+      import_pattern = "\\(控除\\)移輸入$",
       total_pattern = total_pattern
     ) |>
     io_table_read_data(
