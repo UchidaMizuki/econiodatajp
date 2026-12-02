@@ -131,6 +131,8 @@ read_sector_conversion <- function(
   sector_conversion_nation
 ) {
   # Each check guards against an error that would otherwise pass silently.
+  # Joins with `unmatched = c("error", "drop")` check that every row on the
+  # left has a match.
   check <- function(values, message) {
     if (length(values) > 0) {
       cli::cli_abort(c(
@@ -174,10 +176,26 @@ read_sector_conversion <- function(
       .data$sector_class,
       .data$sector_name,
       .data$sector_name_to
+    ) |>
+    dplyr::mutate(sector_class_to = "small")
+
+  # Sectors with no national counterpart, at their finest level. They map to
+  # themselves.
+  pref <- read_csv(file_pref) |>
+    dplyr::mutate(
+      sector_class = "pref",
+      sector_name_to = .data$sector_name,
+      sector_class_to = "pref"
     )
 
-  # Sectors with no national counterpart, at their finest level.
-  pref <- read_csv(file_pref)
+  # Every sector a CSV row can name, and the sectors each maps to.
+  to <- dplyr::bind_rows(nation, pref)
+  to_names <- dplyr::distinct(
+    to,
+    .data$sector_type,
+    .data$sector_class,
+    .data$sector_name
+  )
 
   # National sectors that this prefecture did not set up, as small sectors.
   absent <- read_csv(file_absent) |>
@@ -185,22 +203,13 @@ read_sector_conversion <- function(
     dplyr::select(
       sector_class = "sector_class_nation",
       sector_name = "sector_name_nation"
-    )
-  unknown_absent <- absent |>
-    dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
-  check(
-    stringr::str_c(
-      unknown_absent$sector_class,
-      " ",
-      unknown_absent$sector_name
-    ),
-    "absent.csv rows not national sectors of the given class"
-  )
-  absent <- dplyr::semi_join(
-    nation,
-    absent,
-    by = c("sector_class", "sector_name")
-  )$sector_name_to
+    ) |>
+    dplyr::inner_join(
+      nation,
+      by = c("sector_class", "sector_name"),
+      unmatched = c("error", "drop")
+    ) |>
+    dplyr::pull("sector_name_to")
 
   # Sectors of the table, on this axis and on either axis. Totals are left
   # out.
@@ -213,117 +222,64 @@ read_sector_conversion <- function(
       dplyr::filter(!is_total(.data$sector_type))
   }
   sectors <- table_sectors(axis)
-  table_names <- c(
-    table_sectors("input")$sector_name_from,
-    table_sectors("output")$sector_name_from
-  )
+  sectors_both <- dplyr::bind_rows(
+    table_sectors("input"),
+    table_sectors("output")
+  ) |>
+    dplyr::distinct()
 
-  # 1. Read the CSV file.
+  # 1. Read the CSV file. Each row names a national or pref.csv sector, and a
+  # sector of the table of the same type on either axis. A name on both axes
+  # with different types (e.g. Hokkaido's 2015 家計外消費支出, which has no
+  # code) is told apart by the type of the sector it maps to.
   conversion <- read_csv(file) |>
     dplyr::rename(
       sector_name_from = "sector_name_pref",
       sector_class = "sector_class_nation",
       sector_name = "sector_name_nation"
     ) |>
-    dplyr::distinct()
-  check(
-    setdiff(conversion$sector_name_from, table_names),
-    "not sectors of the table"
-  )
-  # Only the rows of the sectors on this axis. A name on both axes with
-  # different types (e.g. Hokkaido's 2015 家計外消費支出, which has no code) is
-  # told apart by the type of the sector it maps to.
-  other_sectors <- table_sectors(setdiff(c("input", "output"), axis)) |>
-    dplyr::anti_join(sectors, by = c("sector_type", "sector_name_from"))
-  target_types <- dplyr::bind_rows(
-    dplyr::distinct(
-      nation,
-      .data$sector_type,
-      .data$sector_class,
-      .data$sector_name
-    ),
-    dplyr::mutate(pref, sector_class = "pref")
-  )
-  conversion <- conversion |>
-    dplyr::filter(.data$sector_name_from %in% sectors$sector_name_from) |>
-    dplyr::left_join(target_types, by = c("sector_class", "sector_name")) |>
-    dplyr::anti_join(
-      other_sectors,
-      by = c("sector_name_from", "sector_type")
+    dplyr::distinct() |>
+    dplyr::inner_join(
+      to_names,
+      by = c("sector_class", "sector_name"),
+      unmatched = c("error", "drop")
     ) |>
-    dplyr::select(!"sector_type")
-  pref_rows <- conversion$sector_class == "pref"
-  unknown_nation <- conversion[!pref_rows, ] |>
-    dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
-  check(
-    stringr::str_c(
-      unknown_nation$sector_class,
-      " ",
-      unknown_nation$sector_name
-    ),
-    "not national sectors of the given class"
-  )
-  check(
-    setdiff(conversion$sector_name[pref_rows], pref$sector_name),
-    "\"pref\" rows must name a sector of pref.csv"
-  )
+    dplyr::inner_join(
+      sectors_both,
+      by = c("sector_type", "sector_name_from"),
+      unmatched = c("error", "drop")
+    ) |>
+    # Only the rows of the sectors on this axis.
+    dplyr::semi_join(sectors, by = c("sector_type", "sector_name_from"))
 
-  # 2. Add sectors without rows, matched to the national sector of exactly the
-  # same name.
+  # 2. Add sectors without rows, matched to the national or pref.csv sector of
+  # exactly the same name and type.
   automatic <- sectors |>
-    dplyr::filter(!.data$sector_name_from %in% conversion$sector_name_from) |>
-    dplyr::select("sector_name_from") |>
-    dplyr::left_join(
-      dplyr::distinct(nation, .data$sector_class, .data$sector_name),
-      by = c(sector_name_from = "sector_name"),
-      keep = TRUE
+    dplyr::anti_join(conversion, by = c("sector_type", "sector_name_from")) |>
+    dplyr::inner_join(
+      dplyr::mutate(to_names, sector_name_from = .data$sector_name),
+      by = c("sector_type", "sector_name_from"),
+      unmatched = c("error", "drop")
     )
-  check(
-    automatic$sector_name_from[is.na(automatic$sector_name)],
-    "no CSV rows and no national sector of the same name"
-  )
-  conversion <- dplyr::bind_rows(conversion, automatic) |>
-    dplyr::inner_join(sectors, by = "sector_name_from")
 
   # 3. Expand national sectors to their small sectors; "pref" rows map to
   # their pref.csv sector.
-  targets <- dplyr::bind_rows(
-    conversion |>
-      dplyr::filter(.data$sector_class == "pref") |>
-      dplyr::inner_join(
-        pref |> dplyr::rename(sector_type_to = "sector_type"),
-        by = "sector_name"
-      ) |>
-      dplyr::mutate(
-        sector_class_to = "pref",
-        sector_name_to = .data$sector_name
-      ),
-    conversion |>
-      dplyr::inner_join(
-        nation |> dplyr::rename(sector_type_to = "sector_type"),
-        by = c("sector_class", "sector_name"),
-        # Blocks pair several prefectural sectors with several small sectors.
-        relationship = "many-to-many"
-      ) |>
-      dplyr::mutate(sector_class_to = "small")
-  ) |>
+  targets <- dplyr::bind_rows(conversion, automatic) |>
+    dplyr::inner_join(
+      to,
+      by = c("sector_type", "sector_class", "sector_name"),
+      # Blocks pair several prefectural sectors with several small sectors.
+      relationship = "many-to-many"
+    ) |>
     dplyr::distinct(
       .data$sector_type,
       .data$sector_name_from,
-      .data$sector_type_to,
       .data$sector_class_to,
       .data$sector_name_to
     )
 
-  # Each sector maps to sectors of its own type.
-  mistyped <- targets |>
-    dplyr::filter(.data$sector_type != .data$sector_type_to)
-  check(
-    stringr::str_c(mistyped$sector_name_from, " -> ", mistyped$sector_name_to),
-    "sectors map to sectors of another type"
-  )
-  # The pairs form blocks: prefectural sectors that share any small sector
-  # map to exactly the same small sectors, so that apportioning them is
+  # The pairs form blocks: prefectural sectors that share any small sector map
+  # to exactly the same small sectors, so that apportioning them is
   # well-defined.
   crossing <- targets |>
     dplyr::mutate(
@@ -345,10 +301,7 @@ read_sector_conversion <- function(
   # the table is covered, or the reclassified table would lose them silently,
   # except the sectors the prefecture did not set up.
   types <- setdiff(unique(sectors$sector_type), "industry")
-  required <- c(
-    nation$sector_name_to[nation$sector_type %in% types],
-    pref$sector_name[pref$sector_type %in% types]
-  )
+  required <- to$sector_name_to[to$sector_type %in% types]
   check(
     setdiff(required, c(targets$sector_name_to, absent)),
     "national or pref.csv sectors not covered, nor listed in absent.csv"
@@ -359,12 +312,12 @@ read_sector_conversion <- function(
   )
 
   targets |>
-    dplyr::mutate(
-      sector_type = .data$sector_type,
-      sector_class_from = sector_class_pref,
-      sector_name_from = .data$sector_name_from,
-      sector_class_to = .data$sector_class_to,
-      sector_name_to = .data$sector_name_to,
-      .keep = "none"
+    dplyr::mutate(sector_class_from = sector_class_pref) |>
+    dplyr::select(
+      "sector_type",
+      "sector_class_from",
+      "sector_name_from",
+      "sector_class_to",
+      "sector_name_to"
     )
 }
