@@ -206,19 +206,23 @@ read_sector_conversion <- function(
     output = output_small$.
   )
   small <- small |>
-    dplyr::left_join(output_small, by = "sector_name_small") |>
+    dplyr::left_join(output_small, by = "sector_name_small")
+  # The shares below need a positive total of national output.
+  output_total <- small |>
+    dplyr::summarise(output = sum(.data$output), .by = "sector_name_from")
+  check(
+    output_total$sector_name_from[
+      is.na(output_total$output) | output_total$output <= 0
+    ],
+    "national output is 0 or missing for"
+  )
+  # Each small sector's weight is its share of the national output of the
+  # small sectors of its prefectural sector, so the weights sum to 1.
+  small <- small |>
     dplyr::mutate(
       weight = .data$output / sum(.data$output),
       .by = "sector_name_from"
     )
-  weight_total <- small |>
-    dplyr::summarise(total = sum(.data$weight), .by = "sector_name_from")
-  check(
-    weight_total$sector_name_from[
-      is.na(weight_total$total) | abs(weight_total$total - 1) > 1e-8
-    ],
-    "weights don't sum to 1"
-  )
 
   dplyr::bind_rows(
     conversion |>
