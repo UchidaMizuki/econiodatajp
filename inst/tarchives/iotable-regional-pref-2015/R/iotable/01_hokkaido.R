@@ -47,6 +47,13 @@ read_file_iotable_producer_price_105_01_hokkaido <- function(file) {
       input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
       output_sector_name_glue = "{output_sector_code}_{output_sector_name_1}{output_sector_name_2}{output_sector_name_3}"
     ) |>
+    # Sectors without a code in the sheet keep their name alone.
+    as_step(mutate)(
+      across(
+        c(input_sector_name, output_sector_name),
+        \(x) str_remove(x, "^(NA)?_")
+      )
+    ) |>
     as_step(mutate)(
       across(
         input_sector_name,
