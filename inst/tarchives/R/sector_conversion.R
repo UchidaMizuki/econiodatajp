@@ -23,27 +23,24 @@
 # `sector_class_nation = "pref"`.
 #
 # National sectors are expanded to their small sectors, giving one row per
-# pair of a prefectural sector and a small sector (or a `pref.csv` sector):
-# - One prefectural sector may map to one small sector, and several
-#   prefectural sectors may map to the same small sector.
-# - A prefectural sector may be spread over several small sectors only when no
-#   other prefectural sector maps to any of them: it then covers them wholly,
-#   so that apportioning it is well-defined.
-# - Otherwise, map it only to the small sector(s) of its main content in the
-#   prefecture's classification table, and leave the others empty in that
-#   prefecture (e.g. Miyagi's 0111, also mapped from its 米 sector).
+# pair of a prefectural sector and a small sector (or a `pref.csv` sector).
+# The pairs form blocks: prefectural sectors that share any small sector map
+# to exactly the same small sectors, so each block pairs every prefectural
+# sector in it with every small sector in it. A block may be one prefectural
+# sector and one small sector, several prefectural sectors and one small
+# sector, one prefectural sector and several small sectors, or several of
+# both (e.g. Miyagi's 米 and 耕種農業（米を除く）, which share 0111 穀類, both
+# map to 0111-0116). A small sector belongs to the block of the prefectural
+# sectors that contain any of it, even a part, so that none is left out.
 #
 # Apart from industries, every national small sector and `pref.csv` sector of
-# the types in a table must be covered. When the rules above leave one empty
-# (e.g. Okinawa's 2020 government consumption sectors, which each include
-# 7321 but share 7311), it is listed in `sector_conversion/gap.csv` (columns
-# `region`, `sector_class_nation`, and `sector_name_nation`).
+# the types in a table must be covered.
 
 # Targets of the national sector conversion of `year`, and of the
 # correspondence of each prefectural table with a CSV file.
 sector_conversion_targets <- function(year) {
   files <- fs::dir_ls("sector_conversion", glob = "*.csv")
-  files <- files[!fs::path_file(files) %in% c("pref.csv", "gap.csv")]
+  files <- files[fs::path_file(files) != "pref.csv"]
 
   list(
     purrr::map(c("input", "output"), function(axis) {
@@ -66,11 +63,6 @@ sector_conversion_targets <- function(year) {
     tar_target_raw(
       "file_sector_conversion_pref",
       "sector_conversion/pref.csv",
-      format = "file"
-    ),
-    tar_target_raw(
-      "file_sector_conversion_gap",
-      "sector_conversion/gap.csv",
       format = "file"
     ),
     purrr::map(files, function(file) {
@@ -99,8 +91,6 @@ sector_conversion_targets <- function(year) {
             "read_sector_conversion",
             file = rlang::sym(file_target),
             file_pref = quote(file_sector_conversion_pref),
-            file_gap = quote(file_sector_conversion_gap),
-            region = region,
             iotable = iotable,
             axis = axis,
             sector_class_pref = sector_class_pref,
@@ -122,8 +112,6 @@ sector_conversion_targets <- function(year) {
 read_sector_conversion <- function(
   file,
   file_pref,
-  file_gap,
-  region,
   iotable,
   axis,
   sector_class_pref,
@@ -178,37 +166,6 @@ read_sector_conversion <- function(
 
   # Sectors with no national counterpart, at their finest level.
   pref <- read_csv(file_pref)
-
-  # Known gaps of this prefecture: national or pref.csv sectors that no
-  # prefectural sector maps to.
-  gap <- read_csv(file_gap) |>
-    dplyr::filter(.data$region == .env$region) |>
-    dplyr::select(
-      sector_class = "sector_class_nation",
-      sector_name = "sector_name_nation"
-    )
-  unknown_gap <- gap |>
-    dplyr::filter(.data$sector_class != "pref") |>
-    dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
-  check(
-    stringr::str_c(unknown_gap$sector_class, " ", unknown_gap$sector_name),
-    "gap.csv rows not national sectors of the given class"
-  )
-  check(
-    setdiff(
-      gap$sector_name[gap$sector_class == "pref"],
-      pref$sector_name
-    ),
-    "\"pref\" rows of gap.csv must name a sector of pref.csv"
-  )
-  gap <- c(
-    gap$sector_name[gap$sector_class == "pref"],
-    dplyr::semi_join(
-      nation,
-      gap,
-      by = c("sector_class", "sector_name")
-    )$sector_name_to
-  )
 
   # Sectors of the table, on this axis and on either axis. Totals are left
   # out.
@@ -309,7 +266,9 @@ read_sector_conversion <- function(
     conversion |>
       dplyr::inner_join(
         nation |> dplyr::rename(sector_type_to = "sector_type"),
-        by = c("sector_class", "sector_name")
+        by = c("sector_class", "sector_name"),
+        # Blocks pair several prefectural sectors with several small sectors.
+        relationship = "many-to-many"
       ) |>
       dplyr::mutate(sector_class_to = "small")
   ) |>
@@ -319,8 +278,7 @@ read_sector_conversion <- function(
       .data$sector_type_to,
       .data$sector_class_to,
       .data$sector_name_to
-    ) |>
-    dplyr::mutate(n_to = dplyr::n(), .by = "sector_name_from")
+    )
 
   # Each sector maps to sectors of its own type.
   mistyped <- targets |>
@@ -329,34 +287,35 @@ read_sector_conversion <- function(
     stringr::str_c(mistyped$sector_name_from, " -> ", mistyped$sector_name_to),
     "sectors map to sectors of another type"
   )
-  # A prefectural sector spread over several sectors must cover them wholly,
-  # so that apportioning it is well-defined: no other prefectural sector may
-  # map to any of them.
-  shared <- targets |>
+  # The pairs form blocks: prefectural sectors that share any small sector
+  # map to exactly the same small sectors, so that apportioning them is
+  # well-defined.
+  crossing <- targets |>
+    dplyr::mutate(
+      sectors_to = stringr::str_flatten(
+        sort(.data$sector_name_to),
+        collapse = ", "
+      ),
+      .by = "sector_name_from"
+    ) |>
     dplyr::filter(
-      dplyr::n() > 1 & any(.data$n_to > 1),
+      dplyr::n_distinct(.data$sectors_to) > 1,
       .by = "sector_name_to"
     )
   check(
-    stringr::str_c(shared$sector_name_from, " -> ", shared$sector_name_to),
-    "sectors spread over several sectors must cover them wholly, but share them with other sectors"
+    stringr::str_c(crossing$sector_name_from, " -> ", crossing$sector_name_to),
+    "sectors sharing a small sector must map to exactly the same small sectors"
   )
   # Apart from industries, every national and pref.csv sector of the types in
   # the table is covered, or the reclassified table would lose them silently.
-  # The only exceptions are the known gaps in gap.csv, which must not be
-  # covered.
   types <- setdiff(unique(sectors$sector_type), "industry")
   required <- c(
     nation$sector_name_to[nation$sector_type %in% types],
     pref$sector_name[pref$sector_type %in% types]
   )
   check(
-    setdiff(required, c(targets$sector_name_to, gap)),
-    "national or pref.csv sectors not covered, nor listed in gap.csv"
-  )
-  check(
-    intersect(gap, targets$sector_name_to),
-    "sectors listed in gap.csv but covered"
+    setdiff(required, targets$sector_name_to),
+    "national or pref.csv sectors not covered"
   )
 
   targets |>
