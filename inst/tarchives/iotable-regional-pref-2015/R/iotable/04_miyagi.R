@@ -73,7 +73,7 @@ read_file_iotable_producer_price_101_04_miyagi <- function(file) {
             # Column numbers used in the sheet's formulas, e.g. 移輸出④
             str_remove_all("[①-⑳]") |>
             # The rest of the table uses full-width parentheses.
-            chartr(old = "()", new = "（）")
+            str_replace_all(c("\\(" = "（", "\\)" = "）"))
         }
       )
     ) |>
