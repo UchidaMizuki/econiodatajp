@@ -31,6 +31,14 @@ read_file_iotable_producer_price_107_28_hyogo <- function(file) {
         "output_sector_name"
       )
     ) |>
+    # Some sector names are wrapped onto two lines in the source file (e.g.
+    # "その他の窯業・土石\r\n製品"); remove the line breaks.
+    as_step(mutate)(
+      across(
+        c(input_sector_name, output_sector_name),
+        \(x) str_remove_all(x, "[\\r\\n]")
+      )
+    ) |>
     io_table_read_sector_names(
       input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
       output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
