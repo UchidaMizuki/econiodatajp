@@ -44,12 +44,7 @@ read_file_iotable_producer_price_108_02_aomori <- function(file) {
     as_step(mutate)(
       across(
         c(input_sector_name, output_sector_name),
-        \(x) {
-          x |>
-            str_remove("^(NA)?_") |>
-            # The rest of the table uses full-width parentheses.
-            str_replace_all(c("\\(" = "（", "\\)" = "）"))
-        }
+        \(x) str_remove(x, "^(NA)?_")
       )
     ) |>
     io_table_read_sector_types(

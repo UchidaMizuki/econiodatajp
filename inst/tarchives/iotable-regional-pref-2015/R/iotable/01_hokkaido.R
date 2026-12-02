@@ -51,12 +51,7 @@ read_file_iotable_producer_price_105_01_hokkaido <- function(file) {
     as_step(mutate)(
       across(
         c(input_sector_name, output_sector_name),
-        \(x) {
-          x |>
-            str_remove("^(NA)?_") |>
-            # The rest of the table uses full-width parentheses.
-            str_replace_all(c("\\(" = "（", "\\)" = "）"))
-        }
+        \(x) str_remove(x, "^(NA)?_")
       )
     ) |>
     as_step(mutate)(
