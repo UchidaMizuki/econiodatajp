@@ -1,5 +1,6 @@
 name|type|data|command|depend|seed|path|time|size|bytes|format|repository|iteration|parent|children|seconds|warnings|error
-file_iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|0f20401161444bac|46dad316c1e5ccbf|8485e5283a181f05|507602019|_targets/user/iotable_13_tokyo_182_producer_price_competitive_import_ja.xlsx|t20788.5276617033s|s737451b|737451|file|local|vector|||0.72||
+download_file|function|8af76f2165fc3922
+download_file_meti|function|fa736000a11dc529
 io_sector_type|function|507d50344d7a22b5
 tbl_format_setup.io_table_competitive_import|function|7989bb1f357b7e92
 io_autolayer_skyline_segment|function|e69809df83a27e26
@@ -7,7 +8,6 @@ sector_jsic_pick_language|function|6983853219288c3c
 safe_divide|function|1eee1431ae398934
 format_number|function|9a48be32aef6ddb9
 format.econ_io_sector|function|f9b106894400333c
-download_file|function|8af76f2165fc3922
 header_directions|function|c337725ab5d60ae0
 io_sector|function|1254004c5a6294f2
 io_open_economy|function|f61b0e2095397df2
@@ -40,10 +40,10 @@ io_table_read_data|function|fe57cfcde3cbc5f2
 io_table_reader|function|ce7aa86c8f5c0d06
 io_table_read_sector_types|function|41b500d0c2c4a4ba
 get_sector_jsic|function|0098473f3645c12e
+io_reclass_check_unmatched|function|f0985f8ecb99638b
 vec_ptype_abbr.econ_io_sector|function|d2992fa593d16b67
 tbl_format_setup.io_table_multiregional|function|cb210cd1e0aa5c7e
 io_inter_industry|function|86099d69df86abe1
-download_file_meti|function|fa736000a11dc529
 io_table_read_headers|function|3f965f51e555d9b1
 io_input_sector|function|091435ba6758f4c5
 io_output_sector|function|7fbb4328b6584808
@@ -55,11 +55,11 @@ io_trophic|function|474628263ee1221d
 io_same_region|function|520c72943f6df212
 io_sum_region|function|2f1c31c047dc6ffd
 io_autoplot_skyline|function|5e277b4bc8ed8202
-io_reclass_axis_data|function|34b3d39e02083c07
 io_axis_label|function|32303ee0e47ca8d4
 io_autolayer_skyline|function|a31b3a9272f94c8b
 read_file_sector_jsic_pdf|function|a21a13a9ad0b8a07
 read_file_sector_jsic_xlsx|function|81dcacc4c97832ae
+io_reclass_axis_data|function|5d95441bff7e6063
 io_table_to_blocks|function|d41868975a2dfc73
 io_paths_direct|function|662634460aa14b7b
 read_file_iotable_producer_price_13_tokyo|function|8d7d3eecc03eed1c
@@ -72,7 +72,7 @@ autolayer.econ_io_table|function|8c07bc19213c6a28
 io_table_to_regional|function|e6b9b536f175a07e
 io_total_input|function|a7833ef53ad0052e
 io_total_output|function|ae9a9e5afd0f33d4
-io_reclass|function|92db296e3310c1cc
+io_reclass|function|8cc6de0adc2224c4
 io_table_transfer_byproduct|function|9e128cc8189a6f3a
 io_table_regional|function|3586d50d37611e4e
 io_table_multiregional|function|fe57f4e515c9280f
@@ -97,5 +97,6 @@ tidy.econ_io_table|function|c77f670983ee8f2d
 io_trophic_incoherence|function|9f5659673517a9cb
 io_trophic_level|function|c2760d9d6bc35598
 io_spectral_embedding|function|62a31cc66214fdeb
-file_iotable_13_tokyo_182_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1886122948||t20788.5690014649s|s58b|58|rds|local|vector|||0.06||
-iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|f30b5ca213ff27ad|453387e92a44dd4d|e2cae9259f3a2466|1716591637||t20788.5690451006s|s218055b|218055|rds|local|vector|||3.72||
+file_iotable_13_tokyo_182_producer_price_competitive_import_ja_change|stem|ca4025e66314b01d|b70fd7e40e7356ef|2c530c1562a7fbd1|-1886122948||t20789.3230007067s|s58b|58|rds|local|vector|||0.45|package 'stringr' was built under R version 4.6.2. package 'tidyr' was built under R version 4.6.2. package 'dplyr' was built under R version 4.6.2. package 'purrr' was built under R version 4.6.2|
+file_iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|0f20401161444bac|c5e01490aa181d05|7b0e10c47a38651f|507602019|_targets/user/iotable_13_tokyo_182_producer_price_competitive_import_ja.xlsx|t20789.323036762s|s737451b|737451|file|local|vector|||2.99||
+iotable_13_tokyo_182_producer_price_competitive_import_ja|stem|f30b5ca213ff27ad|453387e92a44dd4d|e2cae9259f3a2466|1716591637||t20789.327163367s|s218055b|218055|rds|local|vector|||355.36||
