@@ -18,5 +18,5 @@ tar_source()
 
 tar_plan(
   target_iotable_producer_price,
-  target_sector_conversion,
+  sector_conversion_targets(year = 2020),
 )

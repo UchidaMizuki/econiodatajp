@@ -1,11 +1,14 @@
 # Correspondence from each prefecture's industry sectors to the national small
-# sectors (統合小分類), served by `io_sector_conversion_get(region_class =
-# "pref", year = 2020, region = ..., axis = ...)` and usable directly as
-# `econio::io_reclass()` data.
+# sectors (統合小分類) of the same year, served by
+# `io_sector_conversion_get(region_class = "pref", year = ..., region = ...,
+# axis = ...)` and usable directly as `econio::io_reclass()` data. A
+# prefectural pipeline declares its targets with
+# `sector_conversion_targets(year)`.
 #
 # Each prefectural table has one hand-edited CSV file (UTF-8, opens in Excel),
-# `sector_conversion/{region}_{sector_class}.csv`, named after the table as in
-# `io_table_available` (e.g. `13_tokyo_187.csv`). Its columns are
+# `sector_conversion/{region}_{sector_class}.csv` in the pipeline directory,
+# named after the table as in `io_table_available` (e.g. `13_tokyo_187.csv`).
+# Its columns are
 # `sector_name_pref`, `sector_class_nation`, and `sector_name_nation`, with one
 # row per pair of a prefectural sector and a national sector of any class
 # (`"basic"`, `"small"`, `"medium"`, or `"large"`) that it covers.
@@ -20,57 +23,61 @@
 # Only industry sectors are covered: value added and final demand sectors are
 # kept as they are by `econio::io_reclass()`.
 
-sector_conversion_files <- list.files(
-  "sector_conversion",
-  pattern = "\\.csv$",
-  full.names = TRUE
-)
+# Targets of the national tables of `year` used for the weights, and of the
+# conversion of each prefectural table with a CSV file.
+sector_conversion_targets <- function(year) {
+  files <- list.files(
+    "sector_conversion",
+    pattern = "\\.csv$",
+    full.names = TRUE
+  )
 
-target_sector_conversion <- list(
-  econiodatajp::io_table_target(
-    iotable_nation_small,
-    region_class = "nation",
-    year = 2020,
-    sector_class = "small"
-  ),
-  econiodatajp::io_sector_conversion_target(
-    sector_conversion_nation,
-    region_class = "nation",
-    year = 2020,
-    axis = "input"
-  ),
-  purrr::map(sector_conversion_files, function(file) {
-    # e.g. "13_tokyo_187.csv" -> "13_tokyo", "187"
-    file_name <- stringr::str_match(basename(file), "^(.+)_([^_]+)\\.csv$")
-    region <- file_name[, 2]
-    sector_class_pref <- file_name[, 3]
+  list(
+    econiodatajp::io_table_target(
+      iotable_nation_small,
+      region_class = "nation",
+      year = year,
+      sector_class = "small"
+    ),
+    econiodatajp::io_sector_conversion_target(
+      sector_conversion_nation,
+      region_class = "nation",
+      year = year,
+      axis = "input"
+    ),
+    purrr::map(files, function(file) {
+      # e.g. "13_tokyo_187.csv" -> "13_tokyo", "187"
+      file_name <- stringr::str_match(basename(file), "^(.+)_([^_]+)\\.csv$")
+      region <- file_name[, 2]
+      sector_class_pref <- file_name[, 3]
 
-    file_target <- stringr::str_c("file_sector_conversion_", region)
-    iotable <- rlang::sym(stringr::str_glue(
-      "iotable_{region}_{sector_class_pref}_producer_price_competitive_import_ja"
-    ))
+      file_target <- stringr::str_c("file_sector_conversion_", region)
+      iotable <- rlang::sym(stringr::str_glue(
+        "iotable_{region}_{sector_class_pref}_producer_price_competitive_import_ja"
+      ))
 
-    conversion_targets <- purrr::map(c("input", "output"), function(axis) {
-      tar_target_raw(
-        stringr::str_glue("sector_conversion_{region}_{axis}_ja"),
-        rlang::call2(
-          "read_sector_conversion",
-          file = rlang::sym(file_target),
-          iotable = iotable,
-          axis = axis,
-          sector_class_pref = sector_class_pref,
-          iotable_nation_small = quote(iotable_nation_small),
-          sector_conversion_nation = quote(sector_conversion_nation)
+      conversion_targets <- purrr::map(c("input", "output"), function(axis) {
+        tar_target_raw(
+          stringr::str_glue("sector_conversion_{region}_{axis}_ja"),
+          rlang::call2(
+            "read_sector_conversion",
+            file = rlang::sym(file_target),
+            iotable = iotable,
+            axis = axis,
+            sector_class_pref = sector_class_pref,
+            iotable_nation_small = quote(iotable_nation_small),
+            sector_conversion_nation = quote(sector_conversion_nation)
+          )
         )
+      })
+
+      list(
+        tar_target_raw(file_target, file, format = "file"),
+        conversion_targets
       )
     })
-
-    list(
-      tar_target_raw(file_target, file, format = "file"),
-      conversion_targets
-    )
-  })
-)
+  )
+}
 
 # Build the conversion of the industry sectors on one axis of a prefectural
 # table to the national small sectors, with weights that sum to 1 for each

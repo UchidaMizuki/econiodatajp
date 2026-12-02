@@ -68,8 +68,9 @@ read_file_iotable_producer_price_101_04_miyagi <- function(file) {
       industry_total_pattern = industry_total_pattern,
       value_added_total_pattern = value_added_total_pattern,
       final_demand_total_pattern = final_demand_total_pattern,
-      export_pattern = "移輸出$",
-      import_pattern = "\\(控除\\)移輸入$",
+      # The column names end with circled numbers, e.g. "_移輸出④".
+      export_pattern = "_移輸出",
+      import_pattern = "_\\(控除\\)移輸入",
       total_pattern = total_pattern
     ) |>
     io_table_read_data(
