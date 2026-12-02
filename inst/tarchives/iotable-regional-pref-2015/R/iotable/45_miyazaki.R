@@ -44,7 +44,7 @@ read_file_iotable_producer_price_107_45_miyazaki <- function(file) {
       value_added_total_pattern = value_added_total_pattern,
       final_demand_total_pattern = final_demand_total_pattern,
       export_pattern = "移輸出計$",
-      import_pattern = "（控除）輸移入計$",
+      import_pattern = "（控除）移輸入計$",
       total_pattern = total_pattern
     ) |>
     io_table_read_data(
