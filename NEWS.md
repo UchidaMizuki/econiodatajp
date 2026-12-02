@@ -1,6 +1,8 @@
 # econiodatajp (development version)
 
 * Updated the maintainer email address to dev@uchidamizuki.com.
+* `io_table_get()`/`io_table_available` now cover the 2011 prefectural tables (`region_type = "regional"`, `region_class = "pref"`, `year = 2011`) for 41 prefectures. Gifu, Shizuoka, Aichi, Kyoto, Kagawa, and Nagasaki aren't included: their 2011 tables aren't published as Excel files, or can't be downloaded automatically.
+* Fixed the 2015 Miyazaki and Okinawa tables (`region_class = "pref"`), which failed to build: their export and import columns weren't recognized.
 * `io_table_get()`/`io_table_available` now also cover Tokyo's own two-region (Tokyo and the rest of Japan) interregional table for `year = 2011`, as `region_type = "multiregional"`, `region_class = "pref"`, `region = "13_tokyo"`, `sector_class = "190"`. As for 2015 and 2020, both regions keep the head office (本社) sector as published.
 
 # econiodatajp 0.1.3
