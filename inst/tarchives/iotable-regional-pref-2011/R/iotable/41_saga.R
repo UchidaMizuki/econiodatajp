@@ -24,6 +24,12 @@ read_file_iotable_producer_price_108_41_saga <- function(file) {
       input_names = c("input_sector_code", "input_sector_name"),
       output_names = c("output_sector_code", "output_sector_name")
     ) |>
+    as_step(mutate)(
+      across(
+        c(input_sector_name, output_sector_name),
+        \(x) str_remove_all(x, "\\s")
+      )
+    ) |>
     io_table_read_sector_names(
       input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
       output_sector_name_glue = "{output_sector_code}_{output_sector_name}"

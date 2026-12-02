@@ -1,20 +1,20 @@
 # https://www.pref.kagoshima.jp/ac09/tokei/bunya/keizai/renkan/keisu_kako.html
 target_iotable_producer_price_46_kagoshima <- tar_plan(
   tar_change(
-    file_iotable_46_kagoshima_108_producer_price_competitive_import_ja,
+    file_iotable_46_kagoshima_106_producer_price_competitive_import_ja,
     tar_download_file(
       url = "https://www.pref.kagoshima.jp/ac09/tokei/bunya/keizai/renkan/documents/16211_20200324091759-1.xls",
-      file = "iotable_46_kagoshima_108_producer_price_competitive_import_ja.xls"
+      file = "iotable_46_kagoshima_106_producer_price_competitive_import_ja.xls"
     ),
     change = "0.1.0",
     format = "file"
   ),
-  iotable_46_kagoshima_108_producer_price_competitive_import_ja = read_file_iotable_producer_price_108_46_kagoshima(
-    file = file_iotable_46_kagoshima_108_producer_price_competitive_import_ja
+  iotable_46_kagoshima_106_producer_price_competitive_import_ja = read_file_iotable_producer_price_106_46_kagoshima(
+    file = file_iotable_46_kagoshima_106_producer_price_competitive_import_ja
   ),
 )
 
-read_file_iotable_producer_price_108_46_kagoshima <- function(file) {
+read_file_iotable_producer_price_106_46_kagoshima <- function(file) {
   io_table_reader(file) |>
     io_table_read_cells(
       sheets = "生産者価格評価表",
