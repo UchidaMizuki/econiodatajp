@@ -140,11 +140,10 @@ read_sector_conversion <- function(
     }
   }
   read_csv <- function(file) {
-    utils::read.csv(
+    readr::read_csv(
       file,
-      colClasses = "character",
-      fileEncoding = "UTF-8-BOM",
-      na.strings = character()
+      col_types = readr::cols(.default = "c"),
+      na = character()
     )
   }
   is_total <- function(sector_type) stringr::str_detect(sector_type, "total$")
