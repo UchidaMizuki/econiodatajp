@@ -1,7 +1,8 @@
 # Correspondence from each prefecture's industry sectors to the national small
 # sectors (統合小分類), served by `io_sector_conversion_get(region_class =
-# "pref", year = 2020, region = ..., axis = ...)` and usable directly as
-# `econio::io_reclass()` data.
+# "pref", year = 2020, region = ..., axis = ...)`. It's the basis for
+# apportioning prefectural sectors to national sectors downstream; the weights
+# for that are estimated outside this package.
 #
 # Each prefectural table has one hand-edited CSV file (UTF-8, opens in Excel),
 # `sector_conversion/{region}_{sector_class}.csv`, named after the table as in
@@ -15,20 +16,15 @@
 # counterpart, e.g. Tokyo's "1000_本社", is listed with
 # `sector_class_nation = "pref"` and its own name, so that it's kept as it is.
 #
-# National sectors are expanded to their small sectors, and a prefectural
-# sector covering several small sectors is split by their national output.
-# Only industry sectors are covered: value added and final demand sectors are
-# kept as they are by `econio::io_reclass()`.
+# National sectors are expanded to their small sectors, giving one row per
+# pair of a prefectural sector and a small sector. A prefectural sector spread
+# over several small sectors must cover them wholly: no other prefectural
+# sector may map to any of them, so that apportioning it is well-defined.
+# Only industry sectors are covered.
 
 sector_conversion_files <- fs::dir_ls("sector_conversion", glob = "*.csv")
 
 target_sector_conversion <- list(
-  econiodatajp::io_table_target(
-    iotable_nation_small,
-    region_class = "nation",
-    year = 2020,
-    sector_class = "small"
-  ),
   econiodatajp::io_sector_conversion_target(
     sector_conversion_nation,
     region_class = "nation",
@@ -60,7 +56,6 @@ target_sector_conversion <- list(
           iotable = iotable,
           axis = axis,
           sector_class_pref = sector_class_pref,
-          iotable_nation_small = quote(iotable_nation_small),
           sector_conversion_nation = quote(sector_conversion_nation)
         )
       )
@@ -73,15 +68,13 @@ target_sector_conversion <- list(
   })
 )
 
-# Build the conversion of the industry sectors on one axis of a prefectural
-# table to the national small sectors, with weights that sum to 1 for each
-# prefectural sector.
+# Build the correspondence from the industry sectors on one axis of a
+# prefectural table to the national small sectors.
 read_sector_conversion <- function(
   file,
   iotable,
   axis,
   sector_class_pref,
-  iotable_nation_small,
   sector_conversion_nation
 ) {
   # Each check guards against an error that would otherwise pass silently.
@@ -185,8 +178,9 @@ read_sector_conversion <- function(
     dplyr::inner_join(nation, by = c("sector_class", "sector_name")) |>
     dplyr::distinct(.data$sector_name_from, .data$sector_name_small) |>
     dplyr::mutate(n_small = dplyr::n(), .by = "sector_name_from")
-  # A sector split over several small sectors can't share them with another
-  # sector, or the split would mix sectors of different granularity.
+  # A prefectural sector spread over several small sectors must cover them
+  # wholly, so that apportioning it is well-defined: no other prefectural
+  # sector may map to any of them.
   shared <- small |>
     dplyr::filter(
       dplyr::n() > 1 & any(.data$n_small > 1),
@@ -194,35 +188,8 @@ read_sector_conversion <- function(
     )
   check(
     stringr::str_c(shared$sector_name_from, " -> ", shared$sector_name_small),
-    "sectors split over small sectors share them with other sectors"
+    "sectors spread over several small sectors must cover them wholly, but share them with other sectors"
   )
-
-  # 4. Weight the small sectors of each prefectural sector by national output.
-  output_small <- tibble::as_tibble(
-    econio::io_total_output(iotable_nation_small)
-  )
-  output_small <- tibble::tibble(
-    sector_name_small = econio::io_sector_name(output_small$input$sector),
-    output = output_small$.
-  )
-  small <- small |>
-    dplyr::left_join(output_small, by = "sector_name_small")
-  # The shares below need a positive total of national output.
-  output_total <- small |>
-    dplyr::summarise(output = sum(.data$output), .by = "sector_name_from")
-  check(
-    output_total$sector_name_from[
-      is.na(output_total$output) | output_total$output <= 0
-    ],
-    "national output is 0 or missing for"
-  )
-  # Each small sector's weight is its share of the national output of the
-  # small sectors of its prefectural sector, so the weights sum to 1.
-  small <- small |>
-    dplyr::mutate(
-      weight = .data$output / sum(.data$output),
-      .by = "sector_name_from"
-    )
 
   dplyr::bind_rows(
     conversion |>
@@ -231,7 +198,6 @@ read_sector_conversion <- function(
         sector_name_from = .data$sector_name_from,
         sector_class_to = "pref",
         sector_name_to = .data$sector_name,
-        weight = 1,
         .keep = "none"
       ),
     small |>
@@ -239,7 +205,6 @@ read_sector_conversion <- function(
         sector_name_from = .data$sector_name_from,
         sector_class_to = "small",
         sector_name_to = .data$sector_name_small,
-        weight = .data$weight,
         .keep = "none"
       )
   ) |>
