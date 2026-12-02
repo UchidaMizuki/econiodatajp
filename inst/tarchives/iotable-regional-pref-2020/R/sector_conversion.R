@@ -4,19 +4,16 @@
 # `econio::io_reclass()` data.
 #
 # Each prefectural table has one hand-edited CSV file (UTF-8, opens in Excel),
-# `sector_conversion/{region}_{sector_class}_{national class}.csv`, e.g.
-# `13_tokyo_187_small.csv` for the table with `region = "13_tokyo"` and
-# `sector_class = "187"`, whose sectors are compared with the national
-# "small" sectors. Its columns are `sector_name_pref`, `sector_class_nation`,
-# and `sector_name_nation`, with one row per pair of a prefectural sector and
-# a national sector of any class (`"basic"`, `"small"`, `"medium"`, or
-# `"large"`) that it covers.
+# `sector_conversion/{region}_{sector_class}.csv`, named after the table as in
+# `io_table_available` (e.g. `13_tokyo_187.csv`). Its columns are
+# `sector_name_pref`, `sector_class_nation`, and `sector_name_nation`, with one
+# row per pair of a prefectural sector and a national sector of any class
+# (`"basic"`, `"small"`, `"medium"`, or `"large"`) that it covers.
 #
-# A prefectural sector without rows is matched automatically when its name
-# without the code is the name of exactly one national sector of the class in
-# the file name. A sector with no national counterpart, e.g. Tokyo's
-# "1000_本社", is listed with `sector_class_nation = "pref"` and its own name,
-# so that it's kept as it is.
+# A prefectural sector without rows must have exactly the name of a national
+# sector (code included), and is matched to it. A sector with no national
+# counterpart, e.g. Tokyo's "1000_本社", is listed with
+# `sector_class_nation = "pref"` and its own name, so that it's kept as it is.
 #
 # National sectors are expanded to their small sectors, and a prefectural
 # sector covering several small sectors is split by their national output.
@@ -43,14 +40,10 @@ target_sector_conversion <- list(
     axis = "input"
   ),
   purrr::map(sector_conversion_files, function(file) {
-    # e.g. "13_tokyo_187_small.csv" -> "13_tokyo", "187", "small"
-    file_name <- stringr::str_match(
-      basename(file),
-      "^(.+)_([^_]+)_([^_]+)\\.csv$"
-    )
+    # e.g. "13_tokyo_187.csv" -> "13_tokyo", "187"
+    file_name <- stringr::str_match(basename(file), "^(.+)_([^_]+)\\.csv$")
     region <- file_name[, 2]
     sector_class_pref <- file_name[, 3]
-    sector_class_nation <- file_name[, 4]
 
     file_target <- stringr::str_c("file_sector_conversion_", region)
     iotable <- rlang::sym(stringr::str_glue(
@@ -66,7 +59,6 @@ target_sector_conversion <- list(
           iotable = iotable,
           axis = axis,
           sector_class_pref = sector_class_pref,
-          sector_class_nation = sector_class_nation,
           iotable_nation_small = quote(iotable_nation_small),
           sector_conversion_nation = quote(sector_conversion_nation)
         )
@@ -88,40 +80,19 @@ read_sector_conversion <- function(
   iotable,
   axis,
   sector_class_pref,
-  sector_class_nation,
   iotable_nation_small,
   sector_conversion_nation
 ) {
-  conversion <- utils::read.csv(
-    file,
-    colClasses = "character",
-    fileEncoding = "UTF-8-BOM",
-    na.strings = character()
-  ) |>
-    dplyr::rename(
-      sector_name_from = "sector_name_pref",
-      sector_class = "sector_class_nation",
-      sector_name = "sector_name_nation"
-    )
-
-  sector <- dimnames(iotable)[[axis]]$sector
-  sector_names <- econio::io_sector_name(sector)[
-    econio::io_sector_type(sector) == "industry"
-  ]
-
-  unknown_names <- setdiff(
-    conversion$sector_name_from,
-    c(
-      econio::io_sector_name(dimnames(iotable)$input$sector),
-      econio::io_sector_name(dimnames(iotable)$output$sector)
-    )
-  )
-  if (length(unknown_names) > 0) {
-    stop(
-      file,
-      ": not in the table: ",
-      stringr::str_flatten_comma(unknown_names)
-    )
+  check <- function(values, message) {
+    if (length(values) > 0) {
+      stop(
+        file,
+        ": ",
+        message,
+        ": ",
+        stringr::str_flatten_comma(unique(values))
+      )
+    }
   }
 
   # National sectors of every class, each with the small sectors it covers.
@@ -148,37 +119,76 @@ read_sector_conversion <- function(
       .data$sector_name_small
     )
 
-  # Sectors without rows: the national sector of the same name without the code.
-  name_only <- function(x) stringr::str_remove(x, "^[^_]*_")
-  candidates <- nation |>
-    dplyr::filter(.data$sector_class == sector_class_nation) |>
-    dplyr::distinct(.data$sector_class, .data$sector_name) |>
-    dplyr::mutate(name = name_only(.data$sector_name)) |>
-    dplyr::filter(!vctrs::vec_duplicate_detect(.data$name))
+  # Industry sectors of the table, on this axis and on either axis.
+  industry_names <- function(sector) {
+    econio::io_sector_name(sector)[econio::io_sector_type(sector) == "industry"]
+  }
+  sector_names <- industry_names(dimnames(iotable)[[axis]]$sector)
+  table_names <- c(
+    industry_names(dimnames(iotable)$input$sector),
+    industry_names(dimnames(iotable)$output$sector)
+  )
+
+  # 1. Read the CSV file.
+  conversion <- utils::read.csv(
+    file,
+    colClasses = "character",
+    fileEncoding = "UTF-8-BOM",
+    na.strings = character()
+  ) |>
+    dplyr::rename(
+      sector_name_from = "sector_name_pref",
+      sector_class = "sector_class_nation",
+      sector_name = "sector_name_nation"
+    )
+  pref_rows <- conversion$sector_class == "pref"
+  unknown_nation <- conversion[!pref_rows, ] |>
+    dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
+  check(
+    setdiff(conversion$sector_name_from, table_names),
+    "not industry sectors of the table"
+  )
+  check(
+    stringr::str_c(
+      unknown_nation$sector_class,
+      " ",
+      unknown_nation$sector_name
+    ),
+    "not national sectors of the given class"
+  )
+  check(
+    conversion$sector_name_from[
+      pref_rows & conversion$sector_name != conversion$sector_name_from
+    ],
+    "\"pref\" rows must keep their own name"
+  )
+  check(
+    conversion$sector_name_from[vctrs::vec_duplicate_detect(conversion)],
+    "duplicated rows"
+  )
+
+  # 2. Add sectors without rows, matched to the national sector of exactly the
+  # same name.
   automatic <- tibble::tibble(
     sector_name_from = setdiff(sector_names, conversion$sector_name_from)
   ) |>
-    dplyr::mutate(name = name_only(.data$sector_name_from)) |>
-    dplyr::left_join(candidates, by = "name") |>
-    dplyr::select(!"name")
-  unmatched <- automatic$sector_name_from[is.na(automatic$sector_name)]
-  if (length(unmatched) > 0) {
-    stop(
-      file,
-      ": no national sector for: ",
-      stringr::str_flatten_comma(unmatched)
+    dplyr::left_join(
+      dplyr::distinct(nation, .data$sector_class, .data$sector_name),
+      by = c(sector_name_from = "sector_name"),
+      keep = TRUE
     )
-  }
-
+  check(
+    automatic$sector_name_from[is.na(automatic$sector_name)],
+    "no CSV rows and no national sector of the same name"
+  )
   conversion <- dplyr::bind_rows(conversion, automatic) |>
     dplyr::filter(.data$sector_name_from %in% sector_names)
 
+  # 3. Expand national sectors to their small sectors.
   small <- conversion |>
-    dplyr::filter(.data$sector_class != "pref") |>
     dplyr::inner_join(nation, by = c("sector_class", "sector_name")) |>
     dplyr::distinct(.data$sector_name_from, .data$sector_name_small) |>
     dplyr::mutate(n_small = dplyr::n(), .by = "sector_name_from")
-
   # A sector split over several small sectors can't share them with another
   # sector, or the split would mix sectors of different granularity.
   shared <- small |>
@@ -186,24 +196,32 @@ read_sector_conversion <- function(
       dplyr::n() > 1 & any(.data$n_small > 1),
       .by = "sector_name_small"
     )
-  if (nrow(shared) > 0) {
-    stop(
-      file,
-      ": sectors split over small sectors share them with other sectors: ",
-      stringr::str_flatten_comma(stringr::str_c(
-        shared$sector_name_from,
-        " -> ",
-        shared$sector_name_small
-      ))
-    )
-  }
+  check(
+    stringr::str_c(shared$sector_name_from, " -> ", shared$sector_name_small),
+    "sectors split over small sectors share them with other sectors"
+  )
 
+  # 4. Weight the small sectors of each prefectural sector by national output.
   output_small <- tibble::as_tibble(
     econio::io_total_output(iotable_nation_small)
   )
   output_small <- tibble::tibble(
     sector_name_small = econio::io_sector_name(output_small$input$sector),
     output = output_small$.
+  )
+  small <- small |>
+    dplyr::left_join(output_small, by = "sector_name_small") |>
+    dplyr::mutate(
+      weight = .data$output / sum(.data$output),
+      .by = "sector_name_from"
+    )
+  weight_total <- small |>
+    dplyr::summarise(total = sum(.data$weight), .by = "sector_name_from")
+  check(
+    weight_total$sector_name_from[
+      is.na(weight_total$total) | abs(weight_total$total - 1) > 1e-8
+    ],
+    "weights don't sum to 1"
   )
 
   dplyr::bind_rows(
@@ -217,12 +235,11 @@ read_sector_conversion <- function(
         .keep = "none"
       ),
     small |>
-      dplyr::left_join(output_small, by = "sector_name_small") |>
       dplyr::mutate(
+        sector_name_from = .data$sector_name_from,
         sector_class_to = "small",
         sector_name_to = .data$sector_name_small,
-        weight = .data$output / sum(.data$output),
-        .by = "sector_name_from",
+        weight = .data$weight,
         .keep = "none"
       )
   ) |>
