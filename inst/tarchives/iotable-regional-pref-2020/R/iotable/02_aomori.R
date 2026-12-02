@@ -40,6 +40,18 @@ read_file_iotable_producer_price_108_02_aomori <- function(file) {
       input_sector_name_glue = "{input_sector_code}_{input_sector_name}",
       output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
     ) |>
+    # Sectors without a code in the sheet keep their name alone.
+    as_step(mutate)(
+      across(
+        c(input_sector_name, output_sector_name),
+        \(x) {
+          x |>
+            str_remove("^(NA)?_") |>
+            # The rest of the table uses full-width parentheses.
+            chartr(old = "()", new = "（）")
+        }
+      )
+    ) |>
     io_table_read_sector_types(
       import_type = "competitive_import",
       industry_total_pattern = industry_total_pattern,
