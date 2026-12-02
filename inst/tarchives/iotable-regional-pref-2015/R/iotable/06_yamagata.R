@@ -41,11 +41,10 @@ read_file_iotable_producer_price_107_06_yamagata <- function(file) {
       output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
     ) |>
     mutate(
-      output_sector_name = case_match(
+      output_sector_name = replace_values(
         output_sector_name,
         "203_石油化学基礎製品" ~ "203_石油化学系基礎製品",
-        "231_なめし革・毛皮・同製品" ~ "231_なめし革・革製品・毛皮",
-        .default = output_sector_name
+        "231_なめし革・毛皮・同製品" ~ "231_なめし革・革製品・毛皮"
       )
     ) |>
     io_table_read_sector_types(
