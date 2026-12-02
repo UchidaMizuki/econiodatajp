@@ -34,13 +34,17 @@
 # sectors that contain any of it, even a part, so that none is left out.
 #
 # Apart from industries, every national small sector and `pref.csv` sector of
-# the types in a table must be covered.
+# the types in a table must be covered. The only exceptions are national
+# sectors that a prefecture did not set up at all (e.g. 調整項 in Miyagi's 2011
+# table), listed in `sector_conversion/absent.csv` (columns `region`,
+# `sector_class_nation`, and `sector_name_nation`). It is never for content
+# absorbed into another prefectural sector, which forms a block with it.
 
 # Targets of the national sector conversion of `year`, and of the
 # correspondence of each prefectural table with a CSV file.
 sector_conversion_targets <- function(year) {
   files <- fs::dir_ls("sector_conversion", glob = "*.csv")
-  files <- files[fs::path_file(files) != "pref.csv"]
+  files <- files[!fs::path_file(files) %in% c("pref.csv", "absent.csv")]
 
   list(
     purrr::map(c("input", "output"), function(axis) {
@@ -63,6 +67,11 @@ sector_conversion_targets <- function(year) {
     tar_target_raw(
       "file_sector_conversion_pref",
       "sector_conversion/pref.csv",
+      format = "file"
+    ),
+    tar_target_raw(
+      "file_sector_conversion_absent",
+      "sector_conversion/absent.csv",
       format = "file"
     ),
     purrr::map(files, function(file) {
@@ -91,6 +100,8 @@ sector_conversion_targets <- function(year) {
             "read_sector_conversion",
             file = rlang::sym(file_target),
             file_pref = quote(file_sector_conversion_pref),
+            file_absent = quote(file_sector_conversion_absent),
+            region = region,
             iotable = iotable,
             axis = axis,
             sector_class_pref = sector_class_pref,
@@ -112,6 +123,8 @@ sector_conversion_targets <- function(year) {
 read_sector_conversion <- function(
   file,
   file_pref,
+  file_absent,
+  region,
   iotable,
   axis,
   sector_class_pref,
@@ -166,6 +179,29 @@ read_sector_conversion <- function(
 
   # Sectors with no national counterpart, at their finest level.
   pref <- read_csv(file_pref)
+
+  # National sectors that this prefecture did not set up, as small sectors.
+  absent <- read_csv(file_absent) |>
+    dplyr::filter(.data$region == .env$region) |>
+    dplyr::select(
+      sector_class = "sector_class_nation",
+      sector_name = "sector_name_nation"
+    )
+  unknown_absent <- absent |>
+    dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
+  check(
+    stringr::str_c(
+      unknown_absent$sector_class,
+      " ",
+      unknown_absent$sector_name
+    ),
+    "absent.csv rows not national sectors of the given class"
+  )
+  absent <- dplyr::semi_join(
+    nation,
+    absent,
+    by = c("sector_class", "sector_name")
+  )$sector_name_to
 
   # Sectors of the table, on this axis and on either axis. Totals are left
   # out.
@@ -307,15 +343,20 @@ read_sector_conversion <- function(
     "sectors sharing a small sector must map to exactly the same small sectors"
   )
   # Apart from industries, every national and pref.csv sector of the types in
-  # the table is covered, or the reclassified table would lose them silently.
+  # the table is covered, or the reclassified table would lose them silently,
+  # except the sectors the prefecture did not set up.
   types <- setdiff(unique(sectors$sector_type), "industry")
   required <- c(
     nation$sector_name_to[nation$sector_type %in% types],
     pref$sector_name[pref$sector_type %in% types]
   )
   check(
-    setdiff(required, targets$sector_name_to),
-    "national or pref.csv sectors not covered"
+    setdiff(required, c(targets$sector_name_to, absent)),
+    "national or pref.csv sectors not covered, nor listed in absent.csv"
+  )
+  check(
+    intersect(absent, targets$sector_name_to),
+    "sectors listed in absent.csv but covered"
   )
 
   targets |>
