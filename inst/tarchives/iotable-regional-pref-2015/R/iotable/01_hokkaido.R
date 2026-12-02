@@ -58,23 +58,21 @@ read_file_iotable_producer_price_105_01_hokkaido <- function(file) {
       across(
         input_sector_name,
         \(x) {
-          case_match(
+          replace_values(
             x,
             "54_電子計算機・同付属装置" ~ "54_電子計算機・同附属装置",
-            "85_インターネット付随サービス" ~ "85_インターネット附随サービス",
-            .default = x
+            "85_インターネット付随サービス" ~ "85_インターネット附随サービス"
           )
         }
       ),
       across(
         output_sector_name,
         \(x) {
-          case_match(
+          replace_values(
             x,
             "16_衣服・その他の繊維製品" ~ "16_衣服・その他の繊維既製品",
             "26_化学最終製品(医薬品を除く。)" ~
-              "26_化学最終製品（医薬品を除く。）",
-            .default = x
+              "26_化学最終製品（医薬品を除く。）"
           )
         }
       )

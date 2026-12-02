@@ -36,11 +36,10 @@ read_file_iotable_producer_price_187_20_nagano <- function(file) {
       output_sector_name_glue = "{output_sector_code}_{output_sector_name}"
     ) |>
     mutate(
-      input_sector_name = case_match(
+      input_sector_name = replace_values(
         input_sector_name,
         "0621_砂利・採石" ~ "0621_砂利・砕石",
-        "1511_紡績" ~ "1511_紡績糸",
-        .default = input_sector_name
+        "1511_紡績" ~ "1511_紡績糸"
       )
     ) |>
     io_table_read_sector_types(
