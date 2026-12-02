@@ -238,9 +238,28 @@ read_sector_conversion <- function(
     setdiff(conversion$sector_name_from, table_names),
     "not sectors of the table"
   )
-  # Only the rows of the sectors on this axis.
+  # Only the rows of the sectors on this axis. A name on both axes with
+  # different types (e.g. Hokkaido's 2015 家計外消費支出, which has no code) is
+  # told apart by the type of the sector it maps to.
+  other_sectors <- table_sectors(setdiff(c("input", "output"), axis)) |>
+    dplyr::anti_join(sectors, by = c("sector_type", "sector_name_from"))
+  target_types <- dplyr::bind_rows(
+    dplyr::distinct(
+      nation,
+      .data$sector_type,
+      .data$sector_class,
+      .data$sector_name
+    ),
+    dplyr::mutate(pref, sector_class = "pref")
+  )
   conversion <- conversion |>
-    dplyr::filter(.data$sector_name_from %in% sectors$sector_name_from)
+    dplyr::filter(.data$sector_name_from %in% sectors$sector_name_from) |>
+    dplyr::left_join(target_types, by = c("sector_class", "sector_name")) |>
+    dplyr::anti_join(
+      other_sectors,
+      by = c("sector_name_from", "sector_type")
+    ) |>
+    dplyr::select(!"sector_type")
   pref_rows <- conversion$sector_class == "pref"
   unknown_nation <- conversion[!pref_rows, ] |>
     dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
