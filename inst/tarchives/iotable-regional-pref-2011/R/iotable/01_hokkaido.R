@@ -54,7 +54,9 @@ read_file_iotable_producer_price_104_01_hokkaido <- function(file) {
         \(x) str_remove(x, "^(NA)?_")
       )
     ) |>
-    # A column label that differs from the row label.
+    # A column label that differs from the row label only in its half-width
+    # parentheses. It follows the row label, since the table's other sector
+    # names mostly use full-width ones (12 of 13).
     as_step(mutate)(
       output_sector_name = case_match(
         output_sector_name,
