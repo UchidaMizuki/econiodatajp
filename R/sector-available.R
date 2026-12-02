@@ -51,8 +51,8 @@ io_sector_available_impl <- function() {
 #'
 #' @format A tibble with one row per available sector table, with columns
 #' `region_type`, `region_class`, `year`, `region` (matching
-#' [io_table_available]'s; always `"nation"` as of writing, since that's the
-#' only `region_class` with sector data today), `type` (the accessor
+#' [io_table_available]'s; prefectures, e.g. `"13_tokyo"`, only have
+#' `type = "sector_conversion"`), `type` (the accessor
 #' function it backs, `"sector"` for [io_sector_get()], `"sector_conversion"`
 #' for [io_sector_conversion_get()], or `"sector_jsic"` for
 #' [io_sector_jsic_get()] -- always exactly `io_<type>_get()`'s `<type>`),

@@ -25,12 +25,10 @@ combination has sector data; see [io_sector_available] to list which do.}
 \item{year}{Year of the data.}
 
 \item{region}{Which single region to select within `region_class`,
-matching [io_table_get()]'s `region`. Defaults to `NULL`, which resolves
-to `"nation"` -- as of writing, sector data only exists for `region_class
-= "nation"` pipelines, so there's no other value to pass yet; the
-argument exists so a future `region_class = "pref"`/`"block"` sector
-archive (keyed per-prefecture/per-block the same way [io_table_get()]'s
-tables are) wouldn't need a signature change to support it.}
+matching [io_table_get()]'s `region`, e.g. `"13_tokyo"`. Defaults to
+`NULL`, which resolves to `"nation"`. Prefectures only have
+[io_sector_conversion_get()] data; see [io_sector_available] to list
+which do.}
 
 \item{axis}{Which axis of the table's classification to fetch, `"input"`
 (rows) or `"output"` (columns). No default -- must be specified: the two
@@ -53,4 +51,17 @@ The crosswalk between sector classification tiers (`"basic"` ->
 internally to reclassify a table from its `"basic"` sector classification
 to a coarser one. See [io_sector_get()] for the sector names and tiers
 themselves.
+}
+\details{
+For a prefecture (`region_class = "pref"`, e.g. `region = "13_tokyo"`),
+it is instead the correspondence from the sectors of the prefectural table
+(industry, value added, final demand, export, and import; totals aren't
+included) to the national `"small"` sectors, one row per pair. A
+prefectural sector that spans several small sectors covers them wholly (no
+other prefectural sector maps to any of them), so it can be apportioned to
+them; the weights for that are left to downstream estimation. Sectors with
+no national counterpart, i.e. `"8111_移出"`, `"8711_（控除）移入"`, and
+Tokyo's `"1000_本社"`, have `sector_class_to = "pref"`. Apart from
+industries, every national small sector of the types in the table is
+covered, except a few listed in the pipeline's `sector_conversion/gap.csv`.
 }

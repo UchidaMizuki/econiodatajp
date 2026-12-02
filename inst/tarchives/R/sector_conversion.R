@@ -32,12 +32,18 @@
 # - Otherwise, map it only to the small sector(s) of its main content in the
 #   prefecture's classification table, and leave the others empty in that
 #   prefecture (e.g. Miyagi's 0111, also mapped from its 米 sector).
+#
+# Apart from industries, every national small sector and `pref.csv` sector of
+# the types in a table must be covered. When the rules above leave one empty
+# (e.g. Okinawa's 2020 government consumption sectors, which each include
+# 7321 but share 7311), it is listed in `sector_conversion/gap.csv` (columns
+# `region`, `sector_class_nation`, and `sector_name_nation`).
 
 # Targets of the national sector conversion of `year`, and of the
 # correspondence of each prefectural table with a CSV file.
 sector_conversion_targets <- function(year) {
   files <- fs::dir_ls("sector_conversion", glob = "*.csv")
-  files <- files[fs::path_file(files) != "pref.csv"]
+  files <- files[!fs::path_file(files) %in% c("pref.csv", "gap.csv")]
 
   list(
     purrr::map(c("input", "output"), function(axis) {
@@ -60,6 +66,11 @@ sector_conversion_targets <- function(year) {
     tar_target_raw(
       "file_sector_conversion_pref",
       "sector_conversion/pref.csv",
+      format = "file"
+    ),
+    tar_target_raw(
+      "file_sector_conversion_gap",
+      "sector_conversion/gap.csv",
       format = "file"
     ),
     purrr::map(files, function(file) {
@@ -88,6 +99,8 @@ sector_conversion_targets <- function(year) {
             "read_sector_conversion",
             file = rlang::sym(file_target),
             file_pref = quote(file_sector_conversion_pref),
+            file_gap = quote(file_sector_conversion_gap),
+            region = region,
             iotable = iotable,
             axis = axis,
             sector_class_pref = sector_class_pref,
@@ -109,6 +122,8 @@ sector_conversion_targets <- function(year) {
 read_sector_conversion <- function(
   file,
   file_pref,
+  file_gap,
+  region,
   iotable,
   axis,
   sector_class_pref,
@@ -163,6 +178,37 @@ read_sector_conversion <- function(
 
   # Sectors with no national counterpart, at their finest level.
   pref <- read_csv(file_pref)
+
+  # Known gaps of this prefecture: national or pref.csv sectors that no
+  # prefectural sector maps to.
+  gap <- read_csv(file_gap) |>
+    dplyr::filter(.data$region == .env$region) |>
+    dplyr::select(
+      sector_class = "sector_class_nation",
+      sector_name = "sector_name_nation"
+    )
+  unknown_gap <- gap |>
+    dplyr::filter(.data$sector_class != "pref") |>
+    dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
+  check(
+    stringr::str_c(unknown_gap$sector_class, " ", unknown_gap$sector_name),
+    "gap.csv rows not national sectors of the given class"
+  )
+  check(
+    setdiff(
+      gap$sector_name[gap$sector_class == "pref"],
+      pref$sector_name
+    ),
+    "\"pref\" rows of gap.csv must name a sector of pref.csv"
+  )
+  gap <- c(
+    gap$sector_name[gap$sector_class == "pref"],
+    dplyr::semi_join(
+      nation,
+      gap,
+      by = c("sector_class", "sector_name")
+    )$sector_name_to
+  )
 
   # Sectors of the table, on this axis and on either axis. Totals are left
   # out.
@@ -278,14 +324,20 @@ read_sector_conversion <- function(
   )
   # Apart from industries, every national and pref.csv sector of the types in
   # the table is covered, or the reclassified table would lose them silently.
+  # The only exceptions are the known gaps in gap.csv, which must not be
+  # covered.
   types <- setdiff(unique(sectors$sector_type), "industry")
   required <- c(
     nation$sector_name_to[nation$sector_type %in% types],
     pref$sector_name[pref$sector_type %in% types]
   )
   check(
-    setdiff(required, targets$sector_name_to),
-    "national or pref.csv sectors not covered"
+    setdiff(required, c(targets$sector_name_to, gap)),
+    "national or pref.csv sectors not covered, nor listed in gap.csv"
+  )
+  check(
+    intersect(gap, targets$sector_name_to),
+    "sectors listed in gap.csv but covered"
   )
 
   targets |>
