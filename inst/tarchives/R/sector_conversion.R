@@ -36,11 +36,7 @@
 # Targets of the national tables of `year` used for the weights, and of the
 # conversion of each prefectural table with a CSV file.
 sector_conversion_targets <- function(year) {
-  files <- list.files(
-    "sector_conversion",
-    pattern = "\\.csv$",
-    full.names = TRUE
-  )
+  files <- fs::dir_ls("sector_conversion", glob = "*.csv")
 
   list(
     econiodatajp::io_table_target(
@@ -57,7 +53,15 @@ sector_conversion_targets <- function(year) {
     ),
     purrr::map(files, function(file) {
       # e.g. "13_tokyo_187.csv" -> "13_tokyo", "187"
-      file_name <- stringr::str_match(basename(file), "^(.+)_([^_]+)\\.csv$")
+      file_name <- stringr::str_match(
+        fs::path_file(file),
+        "^(.+)_([^_]+)\\.csv$"
+      )
+      if (is.na(file_name[, 1])) {
+        cli::cli_abort(
+          "{.file {file}} must be named {.file {{region}}_{{sector_class}}.csv}."
+        )
+      }
       region <- file_name[, 2]
       sector_class_pref <- file_name[, 3]
 
@@ -82,7 +86,7 @@ sector_conversion_targets <- function(year) {
       })
 
       list(
-        tar_target_raw(file_target, file, format = "file"),
+        tar_target_raw(file_target, as.character(file), format = "file"),
         conversion_targets
       )
     })
@@ -100,15 +104,13 @@ read_sector_conversion <- function(
   iotable_nation_small,
   sector_conversion_nation
 ) {
+  # Each check guards against an error that would otherwise pass silently.
   check <- function(values, message) {
     if (length(values) > 0) {
-      stop(
-        file,
-        ": ",
-        message,
-        ": ",
-        stringr::str_flatten_comma(unique(values))
-      )
+      cli::cli_abort(c(
+        "{.file {file}}: {message}",
+        x = "{.val {unique(values)}}"
+      ))
     }
   }
 
@@ -157,7 +159,8 @@ read_sector_conversion <- function(
       sector_name_from = "sector_name_pref",
       sector_class = "sector_class_nation",
       sector_name = "sector_name_nation"
-    )
+    ) |>
+    dplyr::distinct()
   pref_rows <- conversion$sector_class == "pref"
   unknown_nation <- conversion[!pref_rows, ] |>
     dplyr::anti_join(nation, by = c("sector_class", "sector_name"))
@@ -178,10 +181,6 @@ read_sector_conversion <- function(
       pref_rows & conversion$sector_name != conversion$sector_name_from
     ],
     "\"pref\" rows must keep their own name"
-  )
-  check(
-    conversion$sector_name_from[vctrs::vec_duplicate_detect(conversion)],
-    "duplicated rows"
   )
 
   # 2. Add sectors without rows, matched to the national sector of exactly the

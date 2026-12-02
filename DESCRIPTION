@@ -25,9 +25,11 @@ Imports:
     tibble
 Suggests:
     adverbial,
+    cli,
     conflicted,
     econioread,
     forcats,
+    fs,
     tarchetypes,
     testthat (>= 3.0.0),
     tidyr
