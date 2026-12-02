@@ -216,10 +216,12 @@ read_sector_conversion <- function(
     sector_name_small = econio::io_sector_name(output_small$input$sector),
     output = output_small$.
   )
+  # A sector mapped to a single small sector takes all of it, even when its
+  # national output is 0 (e.g. 鉄屑 in the 2015 table).
   small <- small |>
     dplyr::left_join(output_small, by = "sector_name_small") |>
     dplyr::mutate(
-      weight = .data$output / sum(.data$output),
+      weight = if (dplyr::n() == 1) 1 else .data$output / sum(.data$output),
       .by = "sector_name_from"
     )
   weight_total <- small |>
