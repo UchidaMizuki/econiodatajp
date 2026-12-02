@@ -69,14 +69,14 @@ io_sector_get <- function(
 #' For a prefecture (`region_class = "pref"`, e.g. `region = "13_tokyo"`),
 #' it is instead the correspondence from the sectors of the prefectural table
 #' (industry, value added, final demand, export, and import; totals aren't
-#' included) to the national `"small"` sectors, one row per pair. A
-#' prefectural sector that spans several small sectors covers them wholly (no
-#' other prefectural sector maps to any of them), so it can be apportioned to
-#' them; the weights for that are left to downstream estimation. Sectors with
-#' no national counterpart, i.e. `"8111_移出"`, `"8711_（控除）移入"`, and
-#' Tokyo's `"1000_本社"`, have `sector_class_to = "pref"`. Apart from
-#' industries, every national small sector of the types in the table is
-#' covered, except a few listed in the pipeline's `sector_conversion/gap.csv`.
+#' included) to the national `"small"` sectors, one row per pair. The pairs
+#' form blocks: prefectural sectors that share any small sector map to exactly
+#' the same small sectors, so each block can be apportioned between its
+#' prefectural and small sectors; the weights for that are left to downstream
+#' estimation. Sectors with no national counterpart, i.e. `"8111_移出"`,
+#' `"8711_（控除）移入"`, and Tokyo's `"1000_本社"`, have
+#' `sector_class_to = "pref"`. Apart from industries, every national small
+#' sector of the types in the table is covered.
 #'
 #' @inheritParams io_sector_get
 #'
