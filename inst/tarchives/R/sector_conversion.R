@@ -8,18 +8,28 @@
 # Each prefectural table has one hand-edited CSV file (UTF-8, opens in Excel),
 # `sector_conversion/{region}_{sector_class}.csv` in the pipeline directory,
 # named after the table as in `io_table_available` (e.g. `13_tokyo_187.csv`).
-# Its columns are
-# `sector_name_pref`, `sector_class_nation`, and `sector_name_nation`, with one
-# row per pair of a prefectural sector and a national sector of any class
-# (`"basic"`, `"small"`, `"medium"`, or `"large"`) that it covers.
+# Its columns are `sector_name_pref`, `sector_class_nation`, and
+# `sector_name_nation`, with one row per pair of a prefectural sector and a
+# national sector of any class (`"basic"`, `"small"`, `"medium"`, or
+# `"large"`) that it covers.
 #
 # A prefectural sector without rows must have exactly the name of a national
 # sector (code included), and is matched to it. A sector with no national
 # counterpart, e.g. Tokyo's "1000_本社", is listed with
 # `sector_class_nation = "pref"` and its own name, so that it's kept as it is.
 #
-# National sectors are expanded to their small sectors, and a prefectural
-# sector covering several small sectors is split by their national output.
+# National sectors are expanded to their small sectors:
+# - One prefectural sector to one small sector, or several prefectural sectors
+#   to the same small sector (aggregation), each get weight 1.
+# - A prefectural sector may be split over several small sectors, by their
+#   national output, only when no other prefectural sector maps to any of
+#   them: it then wholly contains them, and aggregating back gives the
+#   prefectural table exactly.
+# - Otherwise, map it only to the small sector(s) of its main content in the
+#   prefecture's classification table, and leave the others empty in that
+#   prefecture (e.g. Miyagi's 0111, also mapped from its 米 sector, or the
+#   national sectors merged into others in the 2015 Okinawa table). The check
+#   on shared small sectors below enforces this.
 # Only industry sectors are covered: value added and final demand sectors are
 # kept as they are by `econio::io_reclass()`.
 
