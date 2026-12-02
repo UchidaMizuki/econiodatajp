@@ -76,7 +76,8 @@ io_sector_get <- function(
 #' estimation. Sectors with no national counterpart, i.e. `"8111_移出"`,
 #' `"8711_（控除）移入"`, and Tokyo's `"1000_本社"`, have
 #' `sector_class_to = "pref"`. Apart from industries, every national small
-#' sector of the types in the table is covered.
+#' sector of the types in the table is covered, except the few the prefecture
+#' did not set up, listed in the pipeline's `sector_conversion/absent.csv`.
 #'
 #' @inheritParams io_sector_get
 #'
