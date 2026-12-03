@@ -29,7 +29,7 @@ read_file_sector_jsic_xlsx <- function(file, sheet = 1, skip = 5) {
     ),
     col_types = "text"
   ) |>
-    dplyr::select(!tidyselect::starts_with(c("paren_", "unused"))) |>
+    select(!starts_with(c("paren_", "unused"))) |>
     clean_sector_jsic()
 }
 
@@ -49,13 +49,13 @@ read_file_sector_jsic_xlsx <- function(file, sheet = 1, skip = 5) {
 # the header labels sit at a different x than where each column's data
 # actually starts, so anchoring to them misclassifies real data.
 read_file_sector_jsic_pdf <- function(file, pages) {
-  words <- purrr::map(
+  words <- map(
     pages,
-    \(page) pdftools::pdf_data(file)[[page]] |> dplyr::mutate(page = page)
+    \(page) pdftools::pdf_data(file)[[page]] |> mutate(page = page)
   ) |>
-    purrr::list_rbind() |>
-    dplyr::filter(
-      !stringr::str_detect(text, "産業連関表基本分類|日本標準産業分類|〔参考"),
+    list_rbind() |>
+    filter(
+      !str_detect(text, "産業連関表基本分類|日本標準産業分類|〔参考"),
       !text %in% c("列コード", "部門名", "分類番号", "分類項目名", "対応関係"),
       # Drop the page-number footer: bare 1-3 digits (2011's format, e.g.
       # "26") or digits wrapped in full-width dashes (2015/2020's, e.g.
@@ -68,48 +68,48 @@ read_file_sector_jsic_pdf <- function(file, pages) {
       # last content row on a page (confirmed against real output: e.g.
       # "1635" jsic_code showing up with jsic_name "...プラスチック製造業
       # ー333ー" instead of "...プラスチック製造業").
-      !stringr::str_detect(stringr::str_trim(text), "^\\d{1,3}$"),
-      !stringr::str_detect(text, "^[ー－―]\\d+[ー－―]$")
+      !str_detect(str_trim(text), "^\\d{1,3}$"),
+      !str_detect(text, "^[ー－―]\\d+[ー－―]$")
     )
 
   is_structural <- function(x) {
-    stringr::str_detect(x, "^\\d{4,6}$|^\\d+/\\d+$") | x %in% c("(", ")")
+    str_detect(x, "^\\d{4,6}$|^\\d+/\\d+$") | x %in% c("(", ")")
   }
   anchor_x <- function(pattern) {
     words |>
-      dplyr::filter(stringr::str_detect(text, pattern)) |>
-      dplyr::pull(x) |>
+      filter(str_detect(text, pattern)) |>
+      pull(x) |>
       min()
   }
   bounds <- c(
     code = anchor_x("^\\d{6}$"),
     name = words |>
-      dplyr::filter(x > anchor_x("^\\d{6}$"), x < anchor_x("^\\d{4}$")) |>
-      dplyr::pull(x) |>
+      filter(x > anchor_x("^\\d{6}$"), x < anchor_x("^\\d{4}$")) |>
+      pull(x) |>
       min(),
     jsic_code = anchor_x("^\\d{4}$"),
     jsic_name = words |>
-      dplyr::filter(x > anchor_x("^\\d{4}$"), !is_structural(text)) |>
-      dplyr::pull(x) |>
+      filter(x > anchor_x("^\\d{4}$"), !is_structural(text)) |>
+      pull(x) |>
       min(),
-    note = words |> dplyr::filter(text == ")") |> dplyr::pull(x) |> max()
+    note = words |> filter(text == ")") |> pull(x) |> max()
   )
   cutoffs <- c(-Inf, compute_midpoints(bounds), Inf)
 
   words <- words |>
-    dplyr::filter(
+    filter(
       text != "(",
       text != ")",
-      !stringr::str_detect(text, "^\\d+/\\d+$")
+      !str_detect(text, "^\\d+/\\d+$")
     ) |>
-    dplyr::mutate(col = names(bounds)[findInterval(x, cutoffs)])
+    mutate(col = names(bounds)[findInterval(x, cutoffs)])
 
   lines <- words |>
-    dplyr::summarise(
-      text = stringr::str_c(text, collapse = ""),
+    summarise(
+      text = str_c(text, collapse = ""),
       .by = c(page, y, col)
     ) |>
-    dplyr::arrange(page, y)
+    arrange(page, y)
 
   # One logical row = one IO-sector/JSIC-code pair, so a physical line
   # starts a new logical row iff it carries a `jsic_code` cell -- not
@@ -119,24 +119,24 @@ read_file_sector_jsic_pdf <- function(file, pages) {
   # physical line with no `jsic_code` cell at all is a wrapped continuation
   # of the previous logical row's `jsic_name`/`note` text.
   row_starts <- lines |>
-    dplyr::filter(col == "jsic_code") |>
-    dplyr::distinct(page, y) |>
-    dplyr::mutate(logical_row = dplyr::row_number())
+    filter(col == "jsic_code") |>
+    distinct(page, y) |>
+    mutate(logical_row = row_number())
   logical_rows <- lines |>
-    dplyr::distinct(page, y) |>
-    dplyr::arrange(page, y) |>
-    dplyr::left_join(row_starts, by = c("page", "y")) |>
-    tidyr::fill(logical_row)
+    distinct(page, y) |>
+    arrange(page, y) |>
+    left_join(row_starts, by = c("page", "y")) |>
+    fill(logical_row)
 
   lines |>
-    dplyr::left_join(logical_rows, by = c("page", "y")) |>
-    dplyr::summarise(
-      text = stringr::str_c(text, collapse = ""),
+    left_join(logical_rows, by = c("page", "y")) |>
+    summarise(
+      text = str_c(text, collapse = ""),
       .by = c(logical_row, col)
     ) |>
-    tidyr::pivot_wider(names_from = col, values_from = text) |>
-    dplyr::arrange(logical_row) |>
-    dplyr::select(!logical_row) |>
+    pivot_wider(names_from = col, values_from = text) |>
+    arrange(logical_row) |>
+    select(!logical_row) |>
     clean_sector_jsic()
 }
 
@@ -158,31 +158,31 @@ compute_midpoints <- function(values) {
 # is at most a handful of rows, not a systematic problem.
 clean_sector_jsic <- function(raw) {
   raw <- raw |>
-    dplyr::filter(stringr::str_detect(code, "^\\d{6}$") | !is.na(jsic_code)) |>
-    tidyr::fill(code, name) |>
-    dplyr::mutate(
-      dplyr::across(c(name, jsic_name, note), \(x) stringr::str_squish(x)),
-      jsic_code = dplyr::na_if(stringr::str_squish(jsic_code), "対象外")
+    filter(str_detect(code, "^\\d{6}$") | !is.na(jsic_code)) |>
+    fill(code, name) |>
+    mutate(
+      across(c(name, jsic_name, note), \(x) str_squish(x)),
+      jsic_code = na_if(str_squish(jsic_code), "対象外")
     )
 
   invalid <- raw |>
-    dplyr::filter(
+    filter(
       !is.na(jsic_code),
-      !stringr::str_detect(jsic_code, "^\\d{4}$")
+      !str_detect(jsic_code, "^\\d{4}$")
     )
   if (nrow(invalid) > 0) {
     cli::cli_warn(c(
       "Dropping {nrow(invalid)} row{?s} whose jsic_code didn't parse as a 4-digit code or \"対象外\".",
       "i" = "IO sector code{?s}: {.str {invalid$code}}"
     ))
-    raw <- raw |> dplyr::anti_join(invalid, by = c("code", "jsic_code"))
+    raw <- raw |> anti_join(invalid, by = c("code", "jsic_code"))
   }
 
   raw |>
-    dplyr::mutate(
-      jsic_name = dplyr::if_else(is.na(jsic_code), NA_character_, jsic_name)
+    mutate(
+      jsic_name = if_else(is.na(jsic_code), NA_character_, jsic_name)
     ) |>
-    dplyr::select(code, name, jsic_code, jsic_name, note)
+    select(code, name, jsic_code, jsic_name, note)
 }
 
 # Joins the raw code-keyed correspondence onto that pipeline's own sector
@@ -220,11 +220,11 @@ clean_sector_jsic <- function(raw) {
 # knowing about immediately, not shipping as missing data.
 get_sector_jsic <- function(sector_raw, sector_jsic_raw, jsic_revision_year) {
   sector <- get_sector(sector_raw, axis = "output") |>
-    dplyr::filter(sector_type == "industry") |>
-    dplyr::mutate(code = stringr::str_extract(sector_name_ja, "^[0-9]+"))
+    filter(sector_type == "industry") |>
+    mutate(code = str_extract(sector_name_ja, "^[0-9]+"))
 
   unmatched <- sector_jsic_raw |>
-    dplyr::anti_join(sector, by = "code")
+    anti_join(sector, by = "code")
   if (nrow(unmatched) > 0) {
     cli::cli_abort(c(
       "{nrow(unmatched)} JSIC correspondence row{?s} reference an IO sector code not found among the output axis's basic-classification industry sectors.",
@@ -240,12 +240,12 @@ get_sector_jsic <- function(sector_raw, sector_jsic_raw, jsic_revision_year) {
   # (real) `axis` choice either. `language` likewise stays out of the data
   # (this is the bilingual intermediate the `_ja`/`_en` split reads from).
   sector_jsic_raw |>
-    dplyr::left_join(
-      sector |> dplyr::select(code, sector_name_ja, sector_name_en),
+    left_join(
+      sector |> select(code, sector_name_ja, sector_name_en),
       by = "code"
     ) |>
-    dplyr::mutate(jsic_revision_year = jsic_revision_year) |>
-    dplyr::select(
+    mutate(jsic_revision_year = jsic_revision_year) |>
+    select(
       sector_name_ja,
       sector_name_en,
       jsic_code,
