@@ -94,7 +94,7 @@ read_file_sector_jsic_pdf <- function(file, pages) {
       min(),
     note = words |> dplyr::filter(text == ")") |> dplyr::pull(x) |> max()
   )
-  cutoffs <- c(-Inf, zoo_free_rollmean(bounds), Inf)
+  cutoffs <- c(-Inf, compute_midpoints(bounds), Inf)
 
   words <- words |>
     dplyr::filter(
@@ -141,11 +141,11 @@ read_file_sector_jsic_pdf <- function(file, pages) {
 }
 
 # Midpoints between consecutive sorted values, e.g. c(10, 20, 30) -> c(15,
-# 25) -- named so read_file_sector_jsic_pdf()'s cutoffs read as "the boundary
-# between column i and column i+1", without pulling in a package (zoo::
-# rollmean()) for one two-line calculation.
-zoo_free_rollmean <- function(x) {
-  (x[-1] + x[-length(x)]) / 2
+# 25), so that read_file_sector_jsic_pdf()'s cutoffs read as "the boundary
+# between column i and column i+1". Written out rather than taken from
+# zoo::rollmean() to avoid a package for one line.
+compute_midpoints <- function(values) {
+  (values[-1] + values[-length(values)]) / 2
 }
 
 # Shared finish for both source formats: fills blank `code`/`name` down from
@@ -189,7 +189,7 @@ clean_sector_jsic <- function(raw) {
 # classification (see sector.R's get_sector()/get_sector_long()) to attach
 # the bilingual sector names, the same way get_sector_conversion() attaches
 # them for the tier crosswalk. This is the bilingual `sector_jsic_nation_output`
-# intermediate; `sector_jsic_pick_language()`
+# intermediate; `select_sector_jsic_language()`
 # (inst/tarchives/R/sector_language.R) then splits it into the `_ja`/`_en`
 # archives `io_sector_jsic_get()` serves.
 #
