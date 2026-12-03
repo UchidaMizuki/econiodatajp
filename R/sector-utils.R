@@ -58,7 +58,7 @@ io_sector_resolve <- function(
 # archive name is always `sector_<prefix><region>_<axis>_<language>`,
 # `axis` and `language` both taken as given. As in io_table_name_archive(),
 # `language` selects a prebuilt single-language archive (see
-# `sector_pick_language()` in inst/tarchives/R/sector_language.R for the
+# `select_sector_language()` in inst/tarchives/R/sector_language.R for the
 # split) rather than being a runtime column pick, so io_sector_get() and
 # io_sector_target() hand back the same thing. This function has no
 # type-specific knowledge of *which* axis a caller should pass, including

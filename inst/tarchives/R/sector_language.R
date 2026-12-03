@@ -16,33 +16,36 @@
 #
 # The published column is always `sector_name` (or `sector_name_from` /
 # `sector_name_to`), never a language-qualified name.
-sector_pick_language <- function(sector, language) {
-  dplyr::select(
+select_sector_language <- function(sector, language) {
+  select(
     sector,
     "sector_type",
     "sector_class",
-    sector_name = tidyselect::all_of(paste0("sector_name_", language))
+    sector_name = all_of(str_c("sector_name_", language))
   )
 }
 
-sector_conversion_pick_language <- function(sector_conversion, language) {
-  dplyr::select(
+select_sector_conversion_language <- function(sector_conversion, language) {
+  select(
     sector_conversion,
     "sector_type",
     "sector_class_from",
-    sector_name_from = tidyselect::all_of(paste0(
+    sector_name_from = all_of(str_c(
       "sector_name_from_",
       language
     )),
     "sector_class_to",
-    sector_name_to = tidyselect::all_of(paste0("sector_name_to_", language))
+    sector_name_to = all_of(str_c(
+      "sector_name_to_",
+      language
+    ))
   )
 }
 
-sector_jsic_pick_language <- function(sector_jsic, language) {
-  dplyr::select(
+select_sector_jsic_language <- function(sector_jsic, language) {
+  select(
     sector_jsic,
-    sector_name = tidyselect::all_of(paste0("sector_name_", language)),
+    sector_name = all_of(str_c("sector_name_", language)),
     "jsic_code",
     "jsic_name",
     "note",
