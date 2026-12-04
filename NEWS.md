@@ -1,5 +1,6 @@
-# econiodatajp (development version)
+# econiodatajp 0.2.0
 
+* Now requires econio 0.2.0 or later, which renames the classes of input-output tables (e.g. `io_table_regional` is now `econ_io_table_regional`), so tables are built and archived with the new class names.
 * Updated the maintainer email address to dev@uchidamizuki.com.
 * `io_table_get()`/`io_table_available` now cover the 2011 prefectural tables (`region_type = "regional"`, `region_class = "pref"`, `year = 2011`) for 41 prefectures. Gifu, Shizuoka, Aichi, Kyoto, Kagawa, and Nagasaki aren't included: their 2011 tables aren't published as Excel files, or can't be downloaded automatically.
 * Fixed the 2015 Miyazaki and Okinawa tables (`region_class = "pref"`), which failed to build: their export and import columns weren't recognized.
