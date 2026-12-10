@@ -14,9 +14,9 @@ target_iotable_producer_price_43_kumamoto <- tar_plan(
   ),
 )
 
-# TODO: The workbook doesn't state a unit anywhere on the sheet;
-# `value_scale = 1e6` matches the 2015 table and every neighboring
-# prefecture but hasn't been independently confirmed for this table.
+# The workbook doesn't state a unit. The prefecture's report gives the same
+# tables in million yen, with a total output of 11,075,592 (million yen):
+# https://www.pref.kumamoto.jp/uploaded/attachment/283013.pdf
 read_file_iotable_producer_price_107_43_kumamoto <- function(file) {
   io_table_reader(file) |>
     io_table_read_cells(

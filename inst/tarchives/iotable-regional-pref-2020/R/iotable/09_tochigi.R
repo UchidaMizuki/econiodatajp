@@ -14,9 +14,9 @@ target_iotable_producer_price_09_tochigi <- tar_plan(
   ),
 )
 
-# TODO: The workbook doesn't state a unit anywhere on the sheet;
-# `value_scale = 1e6` matches the 2015 table and every neighboring
-# prefecture but hasn't been independently confirmed for this table.
+# The workbook doesn't state a unit. The prefecture's summary gives the same
+# table in million yen, with a total output of 17,181,909 (million yen):
+# https://www.pref.tochigi.lg.jp/c04/pref/toukei/toukei/documents/r2tochigi_io_gaiyou.pdf
 read_file_iotable_producer_price_185_09_tochigi <- function(file) {
   io_table_reader(file) |>
     io_table_read_cells(
